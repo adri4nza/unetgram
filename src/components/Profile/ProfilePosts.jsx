@@ -42,7 +42,7 @@ export default ProfilePosts;
 const NoPostsFound = () => {
 	return (
 		<Flex flexDir='column' textAlign={"center"} mx={"auto"} mt={10}>
-			<Text fontSize={"2xl"}>No Posts Found🤔</Text>
+			<Text fontSize={"2xl"}>Vaya, esto está vacío...</Text>
 		</Flex>
 	);
 };
