@@ -6,6 +6,9 @@ import { ChakraProvider } from "@chakra-ui/react";
 import { extendTheme } from "@chakra-ui/react";
 import { mode } from "@chakra-ui/theme-tools";
 import { BrowserRouter } from "react-router-dom";
+import { initEmailService } from "./utils/emailService";
+
+initEmailService();
 
 const styles = {
 	global: (props) => ({
