@@ -1,26 +1,28 @@
 import { Box, Heading, Flex, VStack, Avatar, Text, Input, IconButton, useColorModeValue } from "@chakra-ui/react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ArrowForwardIcon } from "@chakra-ui/icons";
-
-// Mock de conversaciones
-const mockConversations = [
-	{
-		id: 1,
-		username: "usuario1",
-		profilePicURL: "https://randomuser.me/api/portraits/men/1.jpg",
-		lastMessage: "¡Hola! ¿Cómo estás?",
-	},
-	{
-		id: 2,
-		username: "usuario2",
-		profilePicURL: "https://randomuser.me/api/portraits/women/2.jpg",
-		lastMessage: "¿Viste mi última foto?",
-	},
-];
+import { firestore, auth } from "../../firebase/firebase";
+import { useAuthState } from "react-firebase-hooks/auth";
+import {
+	collection,
+	addDoc,
+	query,
+	orderBy,
+	onSnapshot,
+	serverTimestamp,
+	where,
+	getDocs,
+	doc,
+	getDoc
+} from "firebase/firestore";
 
 const ChatsPage = () => {
-	const [selectedChat, setSelectedChat] = useState(mockConversations[0]);
+	const [authUser] = useAuthState(auth);
+	const [selectedChat, setSelectedChat] = useState(null);
 	const [message, setMessage] = useState("");
+	const [messages, setMessages] = useState([]);
+	const [followedUsers, setFollowedUsers] = useState([]);
+	const messagesEndRef = useRef(null);
 
 	const sidebarBg = useColorModeValue("gray.900", "gray.900");
 	const sidebarBorder = useColorModeValue("gray.700", "gray.700");
@@ -30,27 +32,86 @@ const ChatsPage = () => {
 	const textColor = useColorModeValue("whiteAlpha.900", "whiteAlpha.900");
 	const secondaryText = useColorModeValue("gray.400", "gray.400");
 
+	// Obtener usuarios seguidos
+	useEffect(() => {
+		const fetchFollowedUsers = async () => {
+			if (!authUser) return;
+			const userDoc = await getDoc(doc(firestore, "users", authUser.uid));
+			const userData = userDoc.data();
+			const following = userData?.following || [];
+			if (following.length === 0) return setFollowedUsers([]);
+			const usersRef = collection(firestore, "users");
+			const q = query(usersRef, where("uid", "in", following));
+			const snapshot = await getDocs(q);
+			const users = snapshot.docs.map(doc => doc.data());
+			setFollowedUsers(users);
+			if (users.length > 0 && !selectedChat) setSelectedChat(users[0]);
+		};
+		fetchFollowedUsers();
+	}, [authUser]);
+
+	// Escuchar mensajes en tiempo real
+	useEffect(() => {
+		if (!authUser || !selectedChat) return;
+		const chatId = getChatId(authUser.uid, selectedChat.uid);
+		const q = query(
+			collection(firestore, "messages"),
+			where("chatId", "==", chatId),
+			orderBy("createdAt", "asc")
+		);
+		const unsubscribe = onSnapshot(q, (snapshot) => {
+			setMessages(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+		});
+		return () => unsubscribe();
+	}, [authUser, selectedChat]);
+
+	// Scroll automático al último mensaje
+	useEffect(() => {
+		if (messagesEndRef.current) {
+			messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+		}
+	}, [messages]);
+
+	function getChatId(uid1, uid2) {
+		return [uid1, uid2].sort().join("_");
+	}
+
+	const handleSendMessage = async () => {
+		if (!message.trim() || !authUser || !selectedChat) return;
+		const chatId = getChatId(authUser.uid, selectedChat.uid);
+		await addDoc(collection(firestore, "messages"), {
+			chatId,
+			senderId: authUser.uid,
+			receiverId: selectedChat.uid,
+			text: message,
+			createdAt: serverTimestamp(),
+		});
+		setMessage("");
+	};
+
 	return (
 		<Flex h="80vh" p={4} gap={4}>
 			{/* Lista de conversaciones */}
 			<Box w={{ base: "100px", md: "300px" }} bg={sidebarBg} borderRight={`1px solid ${sidebarBorder}`} pr={2} borderRadius={8}>
 				<Heading size="sm" mb={4} color={textColor}>Chats</Heading>
 				<VStack align="stretch" spacing={2}>
-					{mockConversations.map((conv) => (
+					{followedUsers.length === 0 ? (
+						<Text color={secondaryText}>No sigues a ningún usuario.</Text>
+					) : followedUsers.map((conv) => (
 						<Flex
-							key={conv.id}
+							key={conv.uid}
 							align="center"
 							gap={3}
 							p={2}
 							borderRadius={8}
-							bg={selectedChat.id === conv.id ? selectedBg : "transparent"}
+							bg={selectedChat?.uid === conv.uid ? selectedBg : "transparent"}
 							cursor="pointer"
 							onClick={() => setSelectedChat(conv)}
 						>
 							<Avatar src={conv.profilePicURL} size="sm" />
 							<Box>
 								<Text fontWeight="bold" fontSize="sm" color={textColor}>{conv.username}</Text>
-								<Text fontSize="xs" color={secondaryText} noOfLines={1}>{conv.lastMessage}</Text>
+								<Text fontSize="xs" color={secondaryText} noOfLines={1}>{conv.fullName}</Text>
 							</Box>
 						</Flex>
 					))}
@@ -60,12 +121,27 @@ const ChatsPage = () => {
 			{/* Área de chat */}
 			<Flex flex={1} direction="column" justify="space-between" bg={chatBg} borderRadius={8} p={4}>
 				<Box>
-					<Flex align="center" gap={3} mb={4}>
-						<Avatar src={selectedChat.profilePicURL} size="md" />
-						<Text fontWeight="bold" fontSize="lg" color={textColor}>{selectedChat.username}</Text>
-					</Flex>
-					<Box minH="300px" mb={4}>
-						<Text color={secondaryText}>Aquí aparecerán los mensajes del chat.</Text>
+					{selectedChat && (
+						<Flex align="center" gap={3} mb={4}>
+							<Avatar src={selectedChat.profilePicURL} size="md" />
+							<Text fontWeight="bold" fontSize="lg" color={textColor}>{selectedChat.username}</Text>
+						</Flex>
+					)}
+					<Box minH="300px" mb={4} overflowY="auto">
+						{messages.length === 0 ? (
+							<Text color={secondaryText}>No hay mensajes aún.</Text>
+						) : (
+							<VStack align="stretch" spacing={2}>
+								{messages.map(msg => (
+									<Flex key={msg.id} alignSelf={msg.senderId === authUser.uid ? "flex-end" : "flex-start"}>
+										<Box bg={msg.senderId === authUser.uid ? "blue.700" : "gray.700"} color={textColor} px={3} py={2} borderRadius={8} maxW="70%">
+											<Text fontSize="sm">{msg.text}</Text>
+										</Box>
+									</Flex>
+								))}
+								<div ref={messagesEndRef} />
+							</VStack>
+						)}
 					</Box>
 				</Box>
 				<Flex gap={2}>
@@ -76,12 +152,13 @@ const ChatsPage = () => {
 						bg={inputBg}
 						color={textColor}
 						borderColor={sidebarBorder}
+						onKeyDown={e => { if (e.key === "Enter") handleSendMessage(); }}
 					/>
 					<IconButton
 						aria-label="Enviar"
 						icon={<ArrowForwardIcon />}
 						colorScheme="blue"
-						onClick={() => setMessage("")}
+						onClick={handleSendMessage}
 					/>
 				</Flex>
 			</Flex>
