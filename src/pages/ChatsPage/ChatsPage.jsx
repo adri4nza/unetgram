@@ -25,14 +25,13 @@ const ChatsPage = () => {
 	const [loadingMessages, setLoadingMessages] = useState(false);
 	const messagesEndRef = useRef(null);
 
-	const sidebarBg = useColorModeValue("gray.900", "gray.900");
-	const sidebarBorder = useColorModeValue("gray.700", "gray.700");
-	const chatBg = useColorModeValue("gray.800", "gray.800");
+	const sidebarBg = useColorModeValue("gray.900", "black");
+	const sidebarBorder = useColorModeValue("whiteAlpha.300", "whiteAlpha.300");
+	const chatBg = useColorModeValue("gray.900", "black");
 	const selectedBg = useColorModeValue("blue.900", "blue.900");
 	const inputBg = useColorModeValue("gray.700", "gray.700");
 	const textColor = useColorModeValue("whiteAlpha.900", "whiteAlpha.900");
 	const secondaryText = useColorModeValue("gray.400", "gray.400");
-
 	// Obtener usuarios seguidos
 	useEffect(() => {
 		const fetchFollowedUsers = async () => {
@@ -99,8 +98,8 @@ const ChatsPage = () => {
 	return (
 		<Flex h="80vh" p={4} gap={4}>
 			{/* Lista de conversaciones */}
-			<Box w={{ base: "100px", md: "300px" }} bg={sidebarBg} borderRight={`1px solid ${sidebarBorder}`} pr={2} borderRadius={8}>
-				<Heading size="sm" mb={4} color={textColor}>Chats</Heading>
+			<Box w={{ base: "100px", md: "300px" }} bg={sidebarBg} borderRight={`1px solid ${sidebarBorder}`} pr={2} pl={2} borderRadius={8}>
+				<Heading size="sm" mb={4} ml={6} mt={4} color={textColor}>Chats</Heading>
 				<VStack align="stretch" spacing={2}>
 					{followedUsers.length === 0 ? (
 						<Text color={secondaryText}>No sigues a ningún usuario.</Text>
