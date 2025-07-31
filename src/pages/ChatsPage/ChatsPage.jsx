@@ -127,21 +127,32 @@ const ChatsPage = () => {
 							<Text fontWeight="bold" fontSize="lg" color={textColor}>{selectedChat.username}</Text>
 						</Flex>
 					)}
-					<Box minH="300px" mb={4} overflowY="auto">
+					<Box minH="300px" mb={4} overflowY="auto" display="flex" flexDirection="column">
 						{messages.length === 0 ? (
 							<Text color={secondaryText}>No hay mensajes aún.</Text>
 						) : (
-							<VStack align="stretch" spacing={2}>
-								{messages.map(msg => (
-									<Flex key={msg.id} alignSelf={msg.senderId === authUser.uid ? "flex-end" : "flex-start"}>
-										<Box bg={msg.senderId === authUser.uid ? "blue.700" : "gray.700"} color={textColor} px={3} py={2} borderRadius={8} maxW="70%">
-											<Text fontSize="sm">{msg.text}</Text>
-										</Box>
-									</Flex>
-								))}
-								<div ref={messagesEndRef} />
-							</VStack>
+							messages.map(msg => (
+								<Box
+									key={msg.id}
+									display="flex"
+									justifyContent={msg.senderId === authUser.uid ? "flex-end" : "flex-start"}
+									mb={2}
+								>
+									<Box
+										bg={msg.senderId === authUser.uid ? "blue.700" : "gray.700"}
+										color={textColor}
+										px={3}
+										py={2}
+										borderRadius={8}
+										maxW="60%"
+										wordBreak="break-word"
+									>
+										<Text fontSize="sm">{msg.text}</Text>
+									</Box>
+								</Box>
+							))
 						)}
+						<div ref={messagesEndRef} />
 					</Box>
 				</Box>
 				<Flex gap={2}>
