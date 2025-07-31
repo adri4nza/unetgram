@@ -3,6 +3,7 @@ import Home from "./Home";
 import Notifications from "./Notifications";
 import ProfileLink from "./ProfileLink";
 import Search from "./Search";
+import Chats from "./Chats";
 
 const SidebarItems = () => {
 	return (
@@ -10,6 +11,7 @@ const SidebarItems = () => {
 			<Home />
 			<Search />
 			<Notifications />
+			<Chats />
 			<CreatePost />
 			<ProfileLink />
 		</>
