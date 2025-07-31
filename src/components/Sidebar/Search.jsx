@@ -19,7 +19,7 @@ import useSearchUser from "../../hooks/useSearchUser";
 import { useRef } from "react";
 import SuggestedUser from "../SuggestedUsers/SuggestedUser";
 
-const Search = () => {
+const Search = ({ active }) => {
 	const { isOpen, onOpen, onClose } = useDisclosure();
 	const searchRef = useRef(null);
 	const { user, isLoading, getUserProfile, setUser } = useSearchUser();
@@ -47,9 +47,10 @@ const Search = () => {
 					p={2}
 					w={{ base: 10, md: "full" }}
 					justifyContent={{ base: "center", md: "flex-start" }}
+					bg={active ? "whiteAlpha.300" : "transparent"}
 					onClick={onOpen}
 				>
-					<SearchLogo />
+					<SearchLogo color={active ? "#3182ce" : undefined} />
 					<Box display={{ base: "none", md: "block" }}>Buscar</Box>
 				</Flex>
 			</Tooltip>

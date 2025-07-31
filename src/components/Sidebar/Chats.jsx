@@ -1,8 +1,8 @@
 import { Box, Flex, Tooltip } from "@chakra-ui/react";
-import { ChatIcon } from "@chakra-ui/icons";
 import { Link } from "react-router-dom";
+import { HiOutlineChatBubbleLeftRight, HiChatBubbleLeftRight } from "react-icons/hi2";
 
-const Chats = () => {
+const Chats = ({ active }) => {
 	return (
 		<Link to="/chats" style={{ width: "100%" }}>
 			<Tooltip
@@ -22,7 +22,11 @@ const Chats = () => {
 					w={{ base: 10, md: "full" }}
 					justifyContent={{ base: "center", md: "flex-start" }}
 				>
-					<ChatIcon boxSize={5} />
+					{active ? (
+						<HiChatBubbleLeftRight size={25} color="white" />
+					) : (
+						<HiOutlineChatBubbleLeftRight size={25} color="white" />
+					)}
 					<Box display={{ base: "none", md: "block" }}>Chats</Box>
 				</Flex>
 			</Tooltip>

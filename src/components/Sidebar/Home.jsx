@@ -1,8 +1,8 @@
 import { Box, Link, Tooltip } from "@chakra-ui/react";
-import { AiFillHome } from "react-icons/ai";
+import { AiOutlineHome, AiFillHome } from "react-icons/ai";
 import { Link as RouterLink } from "react-router-dom";
 
-const Home = () => {
+const Home = ({ active }) => {
 	return (
 		<Tooltip
 			hasArrow
@@ -24,7 +24,11 @@ const Home = () => {
 				w={{ base: 10, md: "full" }}
 				justifyContent={{ base: "center", md: "flex-start" }}
 			>
-				<AiFillHome size={25} />
+				{active ? (
+					<AiFillHome size={25} color="white" />
+				) : (
+					<AiOutlineHome size={25} color="white" />
+				)}
 				<Box display={{ base: "none", md: "block" }}>Inicio</Box>
 			</Link>
 		</Tooltip>

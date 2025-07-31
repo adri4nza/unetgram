@@ -1,5 +1,5 @@
 import { Box, Button, Flex, Link, Tooltip } from "@chakra-ui/react";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink, useLocation } from "react-router-dom";
 import { InstagramLogo, InstagramMobileLogo } from "../../assets/constants";
 
 import { BiLogOut } from "react-icons/bi";
@@ -8,6 +8,7 @@ import SidebarItems from "./SidebarItems";
 
 const Sidebar = () => {
 	const { handleLogout, isLoggingOut } = useLogout();
+	const { pathname } = useLocation();
 	return (
 		<Box
 			height={"100vh"}
@@ -38,7 +39,7 @@ const Sidebar = () => {
 					<InstagramMobileLogo />
 				</Link>
 				<Flex direction={"column"} gap={5} cursor={"pointer"}>
-					<SidebarItems />
+					<SidebarItems currentPath={pathname} />
 				</Flex>
 
 				{/* LOGOUT */}

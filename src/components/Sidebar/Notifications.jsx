@@ -1,7 +1,7 @@
 import { Box, Flex, Tooltip } from "@chakra-ui/react";
 import { NotificationsLogo } from "../../assets/constants";
 
-const Notifications = () => {
+const Notifications = ({ active }) => {
 	return (
 		<Tooltip
 			hasArrow
@@ -19,8 +19,9 @@ const Notifications = () => {
 				p={2}
 				w={{ base: 10, md: "full" }}
 				justifyContent={{ base: "center", md: "flex-start" }}
+				bg={active ? "whiteAlpha.300" : "transparent"}
 			>
-				<NotificationsLogo />
+				<NotificationsLogo color={active ? "#3182ce" : undefined} />
 				<Box display={{ base: "none", md: "block" }}>Notificaciones</Box>
 			</Flex>
 		</Tooltip>

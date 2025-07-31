@@ -2,7 +2,7 @@ import { Avatar, Box, Link, Tooltip } from "@chakra-ui/react";
 import { Link as RouterLink } from "react-router-dom";
 import useAuthStore from "../../store/authStore";
 
-const ProfileLink = () => {
+const ProfileLink = ({ active }) => {
 	const authUser = useAuthStore((state) => state.user);
 
 	return (
@@ -25,8 +25,9 @@ const ProfileLink = () => {
 				p={2}
 				w={{ base: 10, md: "full" }}
 				justifyContent={{ base: "center", md: "flex-start" }}
+				bg="transparent"
 			>
-				<Avatar size={"sm"} src={authUser?.profilePicURL || ""} />
+				<Avatar size={"sm"} src={authUser?.profilePicURL || ""} border={active ? "2px solid #3182ce" : undefined} />
 				<Box display={{ base: "none", md: "block" }}>Perfil</Box>
 			</Link>
 		</Tooltip>

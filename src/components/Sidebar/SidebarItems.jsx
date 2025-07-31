@@ -5,15 +5,16 @@ import ProfileLink from "./ProfileLink";
 import Search from "./Search";
 import Chats from "./Chats";
 
-const SidebarItems = () => {
+const SidebarItems = ({ currentPath }) => {
+	const isProfile = /^\/[a-zA-Z0-9_.-]+$/.test(currentPath) && !currentPath.startsWith("/chats");
 	return (
 		<>
-			<Home />
-			<Search />
-			<Notifications />
-			<Chats />
-			<CreatePost />
-			<ProfileLink />
+			<Home active={currentPath === "/"} />
+			<Search active={currentPath === "/search"} />
+			<Notifications active={currentPath === "/notifications"} />
+			<Chats active={currentPath.startsWith("/chats")} />
+			<CreatePost active={currentPath === "/create"} />
+			<ProfileLink active={isProfile} />
 		</>
 	);
 };
