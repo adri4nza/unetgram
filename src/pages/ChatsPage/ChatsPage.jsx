@@ -1,4 +1,4 @@
-import { Box, Heading, Flex, VStack, Avatar, Text, Input, IconButton, useColorModeValue } from "@chakra-ui/react";
+import { Box, Heading, Flex, VStack, Avatar, Text, Input, IconButton, useColorModeValue, Spinner } from "@chakra-ui/react";
 import { useState, useEffect, useRef } from "react";
 import { ArrowForwardIcon } from "@chakra-ui/icons";
 import { firestore, auth } from "../../firebase/firebase";
@@ -22,6 +22,7 @@ const ChatsPage = () => {
 	const [message, setMessage] = useState("");
 	const [messages, setMessages] = useState([]);
 	const [followedUsers, setFollowedUsers] = useState([]);
+	const [loadingMessages, setLoadingMessages] = useState(false);
 	const messagesEndRef = useRef(null);
 
 	const sidebarBg = useColorModeValue("gray.900", "gray.900");
@@ -53,6 +54,7 @@ const ChatsPage = () => {
 	// Escuchar mensajes en tiempo real
 	useEffect(() => {
 		if (!authUser || !selectedChat) return;
+		setLoadingMessages(true);
 		const chatId = getChatId(authUser.uid, selectedChat.uid);
 		const q = query(
 			collection(firestore, "messages"),
@@ -61,8 +63,13 @@ const ChatsPage = () => {
 		);
 		const unsubscribe = onSnapshot(q, (snapshot) => {
 			setMessages(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+			setLoadingMessages(false);
 		});
-		return () => unsubscribe();
+		return () => {
+			setMessages([]);
+			setLoadingMessages(false);
+			unsubscribe();
+		};
 	}, [authUser, selectedChat]);
 
 	// Scroll automático al último mensaje
@@ -127,8 +134,10 @@ const ChatsPage = () => {
 							<Text fontWeight="bold" fontSize="lg" color={textColor}>{selectedChat.username}</Text>
 						</Flex>
 					)}
-					<Box minH="300px" mb={4} overflowY="auto" display="flex" flexDirection="column">
-						{messages.length === 0 ? (
+					<Box minH="300px" maxH="400px" mb={4} overflowY="auto" display="flex" flexDirection="column">
+						{loadingMessages ? (
+							<Spinner size="lg" color="blue.400" thickness="4px" alignSelf="center" />
+						) : messages.length === 0 ? (
 							<Text color={secondaryText}>No hay mensajes aún.</Text>
 						) : (
 							messages.map(msg => (
