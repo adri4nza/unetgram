@@ -17,7 +17,7 @@ const SuggestedHeader = () => {
 				</Link>
 				<Link to={`${authUser.username}`}>
 					<Text fontSize={12} fontWeight={"bold"}>
-						{authUser.username}
+						@{authUser.username}
 					</Text>
 				</Link>
 			</Flex>

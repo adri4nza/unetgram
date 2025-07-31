@@ -132,7 +132,7 @@ const ChatsPage = () => {
 						>
 							<Avatar src={conv.profilePicURL} size="sm" />
 							<Box>
-								<Text fontWeight="bold" fontSize="sm" color={textColor}>{conv.username}</Text>
+								<Text fontWeight="bold" fontSize="sm" color={textColor}>@{conv.username}</Text>
 								<Text fontSize="xs" color={secondaryText} noOfLines={1}>{conv.fullName}</Text>
 							</Box>
 						</Flex>
@@ -167,7 +167,7 @@ const ChatsPage = () => {
 								/>
 							)}
 							<Avatar src={selectedChat.profilePicURL} size="md" />
-							<Text fontWeight="bold" fontSize="lg" color={textColor}>{selectedChat.username}</Text>
+							<Text fontWeight="bold" fontSize="lg" color={textColor}>@{selectedChat.username}</Text>
 						</Flex>
 					)}
 					<Box minH="300px" maxH="400px" mb={4} overflowY="auto" display="flex" flexDirection="column">

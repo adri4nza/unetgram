@@ -26,7 +26,7 @@ const ProfileHeader = () => {
 					alignItems={"center"}
 					w={"full"}
 				>
-					<Text fontSize={{ base: "sm", md: "lg" }}>{userProfile.username}</Text>
+					<Text fontSize={{ base: "sm", md: "lg" }}>@{userProfile.username}</Text>
 					{visitingOwnProfileAndAuth && (
 						<Flex gap={4} alignItems={"center"} justifyContent={"center"}>
 							<Button
