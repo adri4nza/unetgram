@@ -1,6 +1,6 @@
 import { Box, Heading, Flex, VStack, Avatar, Text, Input, IconButton, useColorModeValue, Spinner } from "@chakra-ui/react";
 import { useState, useEffect, useRef } from "react";
-import { ArrowForwardIcon } from "@chakra-ui/icons";
+import { ArrowForwardIcon, ArrowBackIcon } from "@chakra-ui/icons";
 import { firestore, auth } from "../../firebase/firebase";
 import { useAuthState } from "react-firebase-hooks/auth";
 import {
@@ -23,6 +23,7 @@ const ChatsPage = () => {
 	const [messages, setMessages] = useState([]);
 	const [followedUsers, setFollowedUsers] = useState([]);
 	const [loadingMessages, setLoadingMessages] = useState(false);
+	const [showChat, setShowChat] = useState(false); // solo para mobile
 	const messagesEndRef = useRef(null);
 
 	const sidebarBg = useColorModeValue("gray.900", "black");
@@ -98,7 +99,18 @@ const ChatsPage = () => {
 	return (
 		<Flex h="80vh" p={4} gap={4}>
 			{/* Lista de conversaciones */}
-			<Box w={{ base: "100px", md: "300px" }} bg={sidebarBg} borderRight={`1px solid ${sidebarBorder}`} pr={2} pl={2} borderRadius={8}>
+			<Box
+				w={{ base: showChat ? "0" : "100%", md: "300px" }}
+				minW={{ base: showChat ? "0" : "100%", md: "300px" }}
+				maxW={{ base: showChat ? "0" : "100%", md: "300px" }}
+				display={{ base: showChat ? "none" : "block", md: "block" }}
+				bg={sidebarBg}
+				borderRight={{ base: "none", md: `1px solid ${sidebarBorder}` }}
+				pr={2}
+				pl={2}
+				borderRadius={8}
+				transition="all 0.3s"
+			>
 				<Heading size="sm" mb={4} ml={6} mt={4} color={textColor}>Chats</Heading>
 				<VStack align="stretch" spacing={2}>
 					{followedUsers.length === 0 ? (
@@ -112,7 +124,11 @@ const ChatsPage = () => {
 							borderRadius={8}
 							bg={selectedChat?.uid === conv.uid ? selectedBg : "transparent"}
 							cursor="pointer"
-							onClick={() => setSelectedChat(conv)}
+							_hover={{ bg: "whiteAlpha.200" }}
+							onClick={() => {
+								setSelectedChat(conv);
+								if (window.innerWidth < 768) setShowChat(true);
+							}}
 						>
 							<Avatar src={conv.profilePicURL} size="sm" />
 							<Box>
@@ -125,10 +141,31 @@ const ChatsPage = () => {
 			</Box>
 
 			{/* Área de chat */}
-			<Flex flex={1} direction="column" justify="space-between" bg={chatBg} borderRadius={8} p={4}>
+			<Flex
+				flex={1}
+				direction="column"
+				justify="space-between"
+				bg={chatBg}
+				borderRadius={8}
+				p={4}
+				border={`1px solid ${sidebarBorder}`}
+				display={{ base: showChat ? "flex" : "none", md: "flex" }}
+				transition="all 0.3s"
+			>
 				<Box>
 					{selectedChat && (
 						<Flex align="center" gap={3} mb={4}>
+							{/* Botón volver en mobile, en la misma línea que el nombre */}
+							{showChat && (
+								<IconButton
+									aria-label="Volver"
+									icon={<ArrowBackIcon />}
+									display={{ base: "flex", md: "none" }}
+									size="sm"
+									mr={2}
+									onClick={() => setShowChat(false)}
+								/>
+							)}
 							<Avatar src={selectedChat.profilePicURL} size="md" />
 							<Text fontWeight="bold" fontSize="lg" color={textColor}>{selectedChat.username}</Text>
 						</Flex>
