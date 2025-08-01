@@ -6,46 +6,7 @@ import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { ref, uploadString, getDownloadURL } from "firebase/storage";
 import useAuthStore from "../../store/authStore";
 import useShowToast from "../../hooks/useShowToast";
-
-// Datos mockeados de historias
-const mockStories = [
-  {
-    id: 1,
-    username: "mi_usuario",
-    isOwn: true,
-    stories: [
-      { id: "1a", img: "/public/profilepic.png" },
-      { id: "1b", img: "/public/img1.png" },
-    ],
-  },
-  {
-    id: 2,
-    username: "usuario1",
-    isOwn: false,
-    stories: [
-      { id: "2a", img: "/public/img1.png" },
-      { id: "2b", img: "/public/img2.png" },
-    ],
-  },
-  {
-    id: 3,
-    username: "usuario2",
-    isOwn: false,
-    stories: [
-      { id: "3a", img: "/public/img2.png" },
-      { id: "3b", img: "/public/img3.png" },
-      { id: "3c", img: "/public/img4.png" },
-    ],
-  },
-  {
-    id: 4,
-    username: "usuario3",
-    isOwn: false,
-    stories: [
-      { id: "4a", img: "/public/img3.png" },
-    ],
-  },
-];
+import { getDocs, doc, getDoc, query, orderBy } from "firebase/firestore";
 
 const STORY_DURATION = 3000; // 3 segundos
 
@@ -60,6 +21,8 @@ const StoriesBar = () => {
   const authUser = useAuthStore((state) => state.user);
   const showToast = useShowToast();
   const [isUploading, setIsUploading] = useState(false);
+  const [stories, setStories] = useState([]);
+  const [loadingStories, setLoadingStories] = useState(true);
 
   const handleStoryClick = (userIdx) => {
     setSelectedUserIdx(userIdx);
@@ -80,16 +43,16 @@ const StoriesBar = () => {
     } else if (selectedUserIdx > 0) {
       const prevUserIdx = selectedUserIdx - 1;
       setSelectedUserIdx(prevUserIdx);
-      setSelectedStoryIdx(mockStories[prevUserIdx].stories.length - 1);
+      setSelectedStoryIdx(stories[prevUserIdx].stories.length - 1);
     }
   };
 
   const handleNext = () => {
     if (selectedUserIdx === null) return;
-    const userStories = mockStories[selectedUserIdx].stories;
+    const userStories = stories[selectedUserIdx].stories;
     if (selectedStoryIdx < userStories.length - 1) {
       setSelectedStoryIdx(selectedStoryIdx + 1);
-    } else if (selectedUserIdx < mockStories.length - 1) {
+    } else if (selectedUserIdx < stories.length - 1) {
       setSelectedUserIdx(selectedUserIdx + 1);
       setSelectedStoryIdx(0);
     } else {
@@ -163,7 +126,46 @@ const StoriesBar = () => {
     }
   };
 
-  const selectedUser = selectedUserIdx !== null ? mockStories[selectedUserIdx] : null;
+  useEffect(() => {
+    const fetchStories = async () => {
+      if (!authUser) return;
+      setLoadingStories(true);
+      // 1. Obtener la lista de seguidos y agregar el propio UID
+      const userDoc = await getDoc(doc(firestore, "users", authUser.uid));
+      const userData = userDoc.data();
+      const following = userData?.following || [];
+      const usersToFetch = [authUser.uid, ...following];
+      // 2. Buscar historias de cada usuario seguido (y la tuya)
+      const storiesArr = [];
+      for (const uid of usersToFetch) {
+        // Obtener username y foto de perfil SIEMPRE desde Firestore
+        const userDocSnap = await getDoc(doc(firestore, "users", uid));
+        const userData = userDocSnap.data();
+        const username = userData?.username || userData?.displayName || "";
+        const profilePic = userData?.profilePicURL || "";
+        const q = query(collection(firestore, "stories", uid, "items"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+        if (!snap.empty) {
+          storiesArr.push({
+            userId: uid,
+            username,
+            profilePic,
+            isOwn: uid === authUser.uid,
+            stories: snap.docs.map(doc => ({
+              id: doc.id,
+              img: doc.data().imageURL,
+              createdAt: doc.data().createdAt,
+            })),
+          });
+        }
+      }
+      setStories(storiesArr);
+      setLoadingStories(false);
+    };
+    fetchStories();
+  }, [authUser, isUploadOpen]);
+
+  const selectedUser = selectedUserIdx !== null ? stories[selectedUserIdx] : null;
   const selectedStory = selectedUser ? selectedUser.stories[selectedStoryIdx] : null;
 
   return (
@@ -178,41 +180,45 @@ const StoriesBar = () => {
       boxShadow="md"
     >
       <Flex gap={4} overflowX="auto">
-        {mockStories.map((user, idx) => (
-          <Box key={user.id} textAlign="center" position="relative">
-            <Avatar
-              src={user.stories[0].img}
-              size="lg"
-              border={user.isOwn ? "2px solid #3182ce" : "2px solid #fff"}
-              boxShadow={user.isOwn ? "0 0 0 2px #3182ce" : "none"}
-              cursor={user.isOwn ? "pointer" : "pointer"}
-              onClick={() => {
-                if (user.isOwn) setIsUploadOpen(true);
-                else handleStoryClick(idx);
-              }}
-            />
-            {user.isOwn && (
-              <Box
-                position="absolute"
-                bottom={2}
-                right={2}
-                bg="blue.500"
-                borderRadius="full"
-                p={1}
-                boxSize={6}
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                pointerEvents="none"
-              >
-                <AddIcon color="white" boxSize={3} />
-              </Box>
-            )}
-            <Text mt={2} fontSize="sm" color="white" noOfLines={1} maxW={16}>
-              {user.isOwn ? "Tu historia" : user.username}
-            </Text>
-          </Box>
-        ))}
+        {loadingStories ? (
+          <Text color="white">Cargando historias...</Text>
+        ) : (
+          stories.map((user, idx) => (
+            <Box key={user.userId} textAlign="center" position="relative">
+              <Avatar
+                src={user.profilePic || undefined}
+                size="lg"
+                border={user.isOwn ? "2px solid #3182ce" : "2px solid #fff"}
+                boxShadow={user.isOwn ? "0 0 0 2px #3182ce" : "none"}
+                cursor={user.isOwn ? "pointer" : "pointer"}
+                onClick={() => {
+                  if (user.isOwn) setIsUploadOpen(true);
+                  else handleStoryClick(idx);
+                }}
+              />
+              {user.isOwn && (
+                <Box
+                  position="absolute"
+                  bottom={2}
+                  right={2}
+                  bg="blue.500"
+                  borderRadius="full"
+                  p={1}
+                  boxSize={6}
+                  display="flex"
+                  alignItems="center"
+                  justifyContent="center"
+                  pointerEvents="none"
+                >
+                  <AddIcon color="white" boxSize={3} />
+                </Box>
+              )}
+              <Text mt={2} fontSize="sm" color="white" noOfLines={1} maxW={16}>
+                {user.isOwn ? "Tu historia" : user.username}
+              </Text>
+            </Box>
+          ))
+        )}
       </Flex>
       {/* Modal de subida de historia */}
       <Modal isOpen={isUploadOpen} onClose={handleUploadModalClose} isCentered size="sm">
@@ -266,7 +272,7 @@ const StoriesBar = () => {
                     />
                   ))}
                 </Flex>
-                <Avatar src={selectedUser.stories[0].img} size="xl" mb={4} />
+                <Avatar src={selectedUser.profilePic || undefined} size="xl" mb={4} />
                 <Text color="white" fontWeight="bold" mb={2}>{selectedUser.username}</Text>
                 <Box position="relative" w="full" display="flex" alignItems="center" justifyContent="center">
                   <IconButton
