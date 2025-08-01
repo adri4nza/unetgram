@@ -1,6 +1,11 @@
 import { Box, Avatar, Text, Flex, Modal, ModalOverlay, ModalContent, ModalBody, ModalCloseButton, useDisclosure, Image, IconButton, Progress } from "@chakra-ui/react";
 import { useState, useEffect } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, AddIcon } from "@chakra-ui/icons";
+import { firestore, storage } from "../../firebase/firebase";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { ref, uploadString, getDownloadURL } from "firebase/storage";
+import useAuthStore from "../../store/authStore";
+import useShowToast from "../../hooks/useShowToast";
 
 // Datos mockeados de historias
 const mockStories = [
@@ -52,6 +57,9 @@ const StoriesBar = () => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const authUser = useAuthStore((state) => state.user);
+  const showToast = useShowToast();
+  const [isUploading, setIsUploading] = useState(false);
 
   const handleStoryClick = (userIdx) => {
     setSelectedUserIdx(userIdx);
@@ -131,6 +139,30 @@ const StoriesBar = () => {
     setPreviewUrl(null);
   };
 
+  const handleUploadStory = async () => {
+    if (!selectedFile || !authUser) return;
+    setIsUploading(true);
+    try {
+      // Subir imagen a Storage
+      const storyRef = ref(storage, `stories/${authUser.uid}/${Date.now()}`);
+      await uploadString(storyRef, previewUrl, "data_url");
+      const downloadURL = await getDownloadURL(storyRef);
+      // Guardar metadata en Firestore (colección stories, subcolección items)
+      await addDoc(collection(firestore, "stories", authUser.uid, "items"), {
+        userId: authUser.uid,
+        username: authUser.username || authUser.displayName || "",
+        imageURL: downloadURL,
+        createdAt: serverTimestamp(),
+      });
+      showToast("Éxito", "Historia subida correctamente", "success");
+      handleUploadModalClose();
+    } catch (error) {
+      showToast("Error", error.message, "error");
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   const selectedUser = selectedUserIdx !== null ? mockStories[selectedUserIdx] : null;
   const selectedStory = selectedUser ? selectedUser.stories[selectedStoryIdx] : null;
 
@@ -198,7 +230,11 @@ const StoriesBar = () => {
             {previewUrl && (
               <Image src={previewUrl} alt="preview" maxH="250px" borderRadius="md" mb={4} />
             )}
-            {/* Aquí irá el botón de subir a Firebase en el siguiente paso */}
+            {previewUrl && (
+              <Box as="button" color="white" bg="blue.500" px={4} py={2} borderRadius="md" _hover={{ bg: "blue.600" }} onClick={handleUploadStory} isLoading={isUploading} disabled={isUploading}>
+                {isUploading ? "Subiendo..." : "Subir historia"}
+              </Box>
+            )}
           </ModalBody>
         </ModalContent>
       </Modal>
