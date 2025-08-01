@@ -1,6 +1,6 @@
 import { Box, Avatar, Text, Flex, Modal, ModalOverlay, ModalContent, ModalBody, ModalCloseButton, useDisclosure, Image, IconButton, Progress } from "@chakra-ui/react";
 import { useState, useEffect } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from "@chakra-ui/icons";
+import { ChevronLeftIcon, ChevronRightIcon, AddIcon } from "@chakra-ui/icons";
 
 // Datos mockeados de historias
 const mockStories = [
@@ -48,6 +48,9 @@ const StoriesBar = () => {
   const [selectedUserIdx, setSelectedUserIdx] = useState(null);
   const [selectedStoryIdx, setSelectedStoryIdx] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
   const { isOpen, onOpen, onClose } = useDisclosure();
 
   const handleStoryClick = (userIdx) => {
@@ -109,6 +112,25 @@ const StoriesBar = () => {
     };
   }, [isOpen, selectedUserIdx, selectedStoryIdx]);
 
+  // Manejo de selección de archivo
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    setSelectedFile(file);
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => setPreviewUrl(reader.result);
+      reader.readAsDataURL(file);
+    } else {
+      setPreviewUrl(null);
+    }
+  };
+
+  const handleUploadModalClose = () => {
+    setIsUploadOpen(false);
+    setSelectedFile(null);
+    setPreviewUrl(null);
+  };
+
   const selectedUser = selectedUserIdx !== null ? mockStories[selectedUserIdx] : null;
   const selectedStory = selectedUser ? selectedUser.stories[selectedStoryIdx] : null;
 
@@ -125,19 +147,61 @@ const StoriesBar = () => {
     >
       <Flex gap={4} overflowX="auto">
         {mockStories.map((user, idx) => (
-          <Box key={user.id} textAlign="center" cursor="pointer" onClick={() => handleStoryClick(idx)}>
+          <Box key={user.id} textAlign="center" position="relative">
             <Avatar
               src={user.stories[0].img}
               size="lg"
               border={user.isOwn ? "2px solid #3182ce" : "2px solid #fff"}
               boxShadow={user.isOwn ? "0 0 0 2px #3182ce" : "none"}
+              cursor={user.isOwn ? "pointer" : "pointer"}
+              onClick={() => {
+                if (user.isOwn) setIsUploadOpen(true);
+                else handleStoryClick(idx);
+              }}
             />
+            {user.isOwn && (
+              <Box
+                position="absolute"
+                bottom={2}
+                right={2}
+                bg="blue.500"
+                borderRadius="full"
+                p={1}
+                boxSize={6}
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                pointerEvents="none"
+              >
+                <AddIcon color="white" boxSize={3} />
+              </Box>
+            )}
             <Text mt={2} fontSize="sm" color="white" noOfLines={1} maxW={16}>
               {user.isOwn ? "Tu historia" : user.username}
             </Text>
           </Box>
         ))}
       </Flex>
+      {/* Modal de subida de historia */}
+      <Modal isOpen={isUploadOpen} onClose={handleUploadModalClose} isCentered size="sm">
+        <ModalOverlay />
+        <ModalContent bg="black" borderRadius="lg">
+          <ModalCloseButton color="white" />
+          <ModalBody p={4} display="flex" flexDirection="column" alignItems="center">
+            <Text color="white" fontWeight="bold" mb={4}>Subir nueva historia</Text>
+            <input type="file" accept="image/*,video/*" style={{ display: "none" }} id="story-upload-input" onChange={handleFileChange} />
+            <label htmlFor="story-upload-input">
+              <Box as="span" color="white" bg="blue.500" px={4} py={2} borderRadius="md" mb={4} _hover={{ bg: "blue.600" }} cursor="pointer">
+                Seleccionar archivo
+              </Box>
+            </label>
+            {previewUrl && (
+              <Image src={previewUrl} alt="preview" maxH="250px" borderRadius="md" mb={4} />
+            )}
+            {/* Aquí irá el botón de subir a Firebase en el siguiente paso */}
+          </ModalBody>
+        </ModalContent>
+      </Modal>
       <Modal isOpen={isOpen} onClose={handleClose} isCentered size="md">
         <ModalOverlay />
         <ModalContent bg="black" borderRadius="lg" minW="350px">
