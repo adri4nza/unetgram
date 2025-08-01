@@ -1,4 +1,5 @@
-import { Box, Avatar, Text, Flex } from "@chakra-ui/react";
+import { Box, Avatar, Text, Flex, Modal, ModalOverlay, ModalContent, ModalBody, ModalCloseButton, useDisclosure, Image } from "@chakra-ui/react";
+import { useState } from "react";
 
 // Datos mockeados de historias
 const mockStories = [
@@ -29,6 +30,14 @@ const mockStories = [
 ];
 
 const StoriesBar = () => {
+  const [selectedStory, setSelectedStory] = useState(null);
+  const { isOpen, onOpen, onClose } = useDisclosure();
+
+  const handleStoryClick = (story) => {
+    setSelectedStory(story);
+    onOpen();
+  };
+
   return (
     <Box
       w="full"
@@ -42,7 +51,7 @@ const StoriesBar = () => {
     >
       <Flex gap={4} overflowX="auto">
         {mockStories.map((story) => (
-          <Box key={story.id} textAlign="center">
+          <Box key={story.id} textAlign="center" cursor="pointer" onClick={() => handleStoryClick(story)}>
             <Avatar
               src={story.img}
               size="lg"
@@ -55,6 +64,21 @@ const StoriesBar = () => {
           </Box>
         ))}
       </Flex>
+      <Modal isOpen={isOpen} onClose={onClose} isCentered size="md">
+        <ModalOverlay />
+        <ModalContent bg="black" borderRadius="lg">
+          <ModalCloseButton color="white" />
+          <ModalBody p={4} display="flex" flexDirection="column" alignItems="center">
+            {selectedStory && (
+              <>
+                <Avatar src={selectedStory.img} size="xl" mb={4} />
+                <Text color="white" fontWeight="bold" mb={2}>{selectedStory.username}</Text>
+                <Image src={selectedStory.img} alt="story" borderRadius="md" maxH="350px" maxW="full" objectFit="contain" />
+              </>
+            )}
+          </ModalBody>
+        </ModalContent>
+      </Modal>
     </Box>
   );
 };
