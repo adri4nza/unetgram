@@ -1,9 +1,9 @@
 import { Box, Avatar, Text, Flex, Modal, ModalOverlay, ModalContent, ModalBody, ModalCloseButton, useDisclosure, Image, IconButton, Progress } from "@chakra-ui/react";
 import { useState, useEffect } from "react";
-import { ChevronLeftIcon, ChevronRightIcon, AddIcon } from "@chakra-ui/icons";
+import { ChevronLeftIcon, ChevronRightIcon, AddIcon, DeleteIcon } from "@chakra-ui/icons";
 import { firestore, storage } from "../../firebase/firebase";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
-import { ref, uploadString, getDownloadURL } from "firebase/storage";
+import { addDoc, collection, serverTimestamp, deleteDoc, doc as firestoreDoc } from "firebase/firestore";
+import { ref, uploadString, getDownloadURL, deleteObject } from "firebase/storage";
 import useAuthStore from "../../store/authStore";
 import useShowToast from "../../hooks/useShowToast";
 import { getDocs, doc, getDoc, query, orderBy } from "firebase/firestore";
@@ -126,44 +126,75 @@ const StoriesBar = () => {
     }
   };
 
-  useEffect(() => {
-    const fetchStories = async () => {
-      if (!authUser) return;
-      setLoadingStories(true);
-      // 1. Obtener la lista de seguidos y agregar el propio UID
-      const userDoc = await getDoc(doc(firestore, "users", authUser.uid));
-      const userData = userDoc.data();
-      const following = userData?.following || [];
-      const usersToFetch = [authUser.uid, ...following];
-      // 2. Buscar historias de cada usuario seguido (y la tuya)
-      const storiesArr = [];
-      for (const uid of usersToFetch) {
-        // Obtener username y foto de perfil SIEMPRE desde Firestore
-        const userDocSnap = await getDoc(doc(firestore, "users", uid));
-        const userData = userDocSnap.data();
-        const username = userData?.username || userData?.displayName || "";
-        const profilePic = userData?.profilePicURL || "";
-        const q = query(collection(firestore, "stories", uid, "items"), orderBy("createdAt", "desc"));
-        const snap = await getDocs(q);
-        if (!snap.empty) {
-          storiesArr.push({
-            userId: uid,
-            username,
-            profilePic,
-            isOwn: uid === authUser.uid,
-            stories: snap.docs.map(doc => ({
-              id: doc.id,
-              img: doc.data().imageURL,
-              createdAt: doc.data().createdAt,
-            })),
-          });
-        }
+  // Eliminar historia
+  const handleDeleteStory = async () => {
+    if (!selectedUser || !selectedStory) return;
+    if (!window.confirm("¿Seguro que quieres borrar esta historia?")) return;
+    try {
+      // Extraer el nombre del archivo de la URL de Storage (último segmento después del último %2F)
+      const url = selectedStory.img;
+      // Buscar el último %2F y tomar lo que sigue hasta el ?
+      const match = url.match(/%2F([^%?]+)\?/);
+      const fileName = match ? decodeURIComponent(match[1]) : null;
+      if (fileName) {
+        const fileRef = ref(storage, `stories/${selectedUser.userId}/${fileName}`);
+        await deleteObject(fileRef);
       }
-      setStories(storiesArr);
-      setLoadingStories(false);
-    };
+      await deleteDoc(firestoreDoc(firestore, "stories", selectedUser.userId, "items", selectedStory.id));
+      showToast("Historia eliminada", "La historia fue borrada correctamente", "success");
+      handleClose();
+      // Recargar historias después de borrar
+      fetchStories();
+    } catch (error) {
+      showToast("Error", error.message, "error");
+    }
+  };
+
+  // Función compartida para recargar historias
+  const fetchStories = async () => {
+    if (!authUser) return;
+    setLoadingStories(true);
+    const userDoc = await getDoc(doc(firestore, "users", authUser.uid));
+    const userData = userDoc.data();
+    const following = userData?.following || [];
+    const usersToFetch = [authUser.uid, ...following];
+    const storiesArr = [];
+    for (const uid of usersToFetch) {
+      const userDocSnap = await getDoc(doc(firestore, "users", uid));
+      const userData = userDocSnap.data();
+      const username = userData?.username || userData?.displayName || "";
+      const profilePic = userData?.profilePicURL || "";
+      const q = query(collection(firestore, "stories", uid, "items"), orderBy("createdAt", "desc"));
+      const snap = await getDocs(q);
+      if (!snap.empty) {
+        storiesArr.push({
+          userId: uid,
+          username,
+          profilePic,
+          isOwn: uid === authUser.uid,
+          stories: snap.docs.map(doc => ({
+            id: doc.id,
+            img: doc.data().imageURL,
+            createdAt: doc.data().createdAt,
+          })),
+        });
+      }
+    }
+    setStories(storiesArr);
+    setLoadingStories(false);
+  };
+
+  // Recargar historias solo cuando el usuario cambia
+  useEffect(() => {
     fetchStories();
-  }, [authUser, isUploadOpen]);
+  }, [authUser]);
+
+  // Recargar historias después de subir una historia
+  useEffect(() => {
+    if (!isUploading && !isUploadOpen) {
+      fetchStories();
+    }
+  }, [isUploading, isUploadOpen, authUser]);
 
   const selectedUser = selectedUserIdx !== null ? stories[selectedUserIdx] : null;
   const selectedStory = selectedUser ? selectedUser.stories[selectedStoryIdx] : null;
@@ -183,23 +214,18 @@ const StoriesBar = () => {
         {loadingStories ? (
           <Text color="white">Cargando historias...</Text>
         ) : (
-          stories.map((user, idx) => (
-            <Box key={user.userId} textAlign="center" position="relative">
-              <Avatar
-                src={user.profilePic || undefined}
-                size="lg"
-                border={user.isOwn ? "2px solid #3182ce" : "2px solid #fff"}
-                boxShadow={user.isOwn ? "0 0 0 2px #3182ce" : "none"}
-                cursor={user.isOwn ? "pointer" : "pointer"}
-                onClick={() => {
-                  if (user.isOwn) {
-                    if (user.stories.length > 0) handleStoryClick(idx);
-                    else setIsUploadOpen(true);
-                  } else handleStoryClick(idx);
-                }}
-              />
-              {/* Solo mostrar el + si el usuario NO tiene historias */}
-              {user.isOwn && user.stories.length === 0 && (
+          <>
+            {/* Si el usuario logueado NO tiene historias, mostrar su avatar con + para subir */}
+            {(!stories.some(u => u.isOwn)) && authUser && (
+              <Box textAlign="center" position="relative">
+                <Avatar
+                  src={authUser.profilePicURL || undefined}
+                  size="lg"
+                  // border="1px solid #3182ce"
+                  // boxShadow="0 0 0 1px #3182ce"
+                  cursor="pointer"
+                  onClick={() => setIsUploadOpen(true)}
+                />
                 <Box
                   position="absolute"
                   bottom={2}
@@ -215,12 +241,49 @@ const StoriesBar = () => {
                 >
                   <AddIcon color="white" boxSize={3} />
                 </Box>
-              )}
-              <Text mt={2} fontSize="sm" color="white" noOfLines={1} maxW={16}>
-                {user.isOwn ? "Tu" : user.username}
-              </Text>
-            </Box>
-          ))
+                <Text mt={2} fontSize="sm" color="white" noOfLines={1} maxW={16}>
+                  Tu
+                </Text>
+              </Box>
+            )}
+            {stories.map((user, idx) => (
+              <Box key={user.userId} textAlign="center" position="relative">
+                <Avatar
+                  src={user.profilePic || undefined}
+                  size="lg"
+                  border={user.isOwn ? "2px solid #3182ce" : "2px solid #fff"}
+                  cursor={user.isOwn ? "pointer" : "pointer"}
+                  onClick={() => {
+                    if (user.isOwn) {
+                      if (user.stories.length > 0) handleStoryClick(idx);
+                      else setIsUploadOpen(true);
+                    } else handleStoryClick(idx);
+                  }}
+                />
+                {/* Solo mostrar el + si el usuario NO tiene historias */}
+                {user.isOwn && user.stories.length === 0 && (
+                  <Box
+                    position="absolute"
+                    bottom={2}
+                    right={2}
+                    bg="blue.500"
+                    borderRadius="full"
+                    p={1}
+                    boxSize={6}
+                    display="flex"
+                    alignItems="center"
+                    justifyContent="center"
+                    pointerEvents="none"
+                  >
+                    <AddIcon color="white" boxSize={3} />
+                  </Box>
+                )}
+                <Text mt={2} fontSize="sm" color="white" noOfLines={1} maxW={16}>
+                  {user.isOwn ? "Tu" : user.username}
+                </Text>
+              </Box>
+            ))}
+          </>
         )}
       </Flex>
       {/* Modal de subida de historia */}
@@ -231,11 +294,13 @@ const StoriesBar = () => {
           <ModalBody p={4} display="flex" flexDirection="column" alignItems="center">
             <Text color="white" fontWeight="bold" mb={4}>Subir nueva historia</Text>
             <input type="file" accept="image/*,video/*" style={{ display: "none" }} id="story-upload-input" onChange={handleFileChange} />
-            <label htmlFor="story-upload-input">
-              <Box as="span" color="white" bg="blue.500" px={4} py={2} borderRadius="md" mb={4} _hover={{ bg: "blue.600" }} cursor="pointer">
-                Seleccionar archivo
-              </Box>
-            </label>
+            {!previewUrl && (
+              <label htmlFor="story-upload-input">
+                <Box as="span" color="white" bg="blue.500" px={4} py={2} borderRadius="md" mb={4} _hover={{ bg: "blue.600" }} cursor="pointer">
+                  Seleccionar archivo
+                </Box>
+              </label>
+            )}
             {previewUrl && (
               <Image src={previewUrl} alt="preview" maxH="250px" borderRadius="md" mb={4} />
             )}
@@ -274,22 +339,33 @@ const StoriesBar = () => {
                     />
                   ))}
                 </Flex>
-                {/* Header: avatar, username, botón subir */}
+                {/* Header: avatar, username, botón subir y borrar */}
                 <Flex w="full" alignItems="center" justifyContent="space-between" mb={2} px={1}>
                   <Flex alignItems="center" gap={2}>
                     <Avatar src={selectedUser.profilePic || undefined} size="md" />
                     <Text color="white" fontWeight="bold">{selectedUser.username}</Text>
                   </Flex>
                   {selectedUser.isOwn && (
-                    <IconButton
-                      icon={<AddIcon />}
-                      aria-label="Subir otra historia"
-                      size="sm"
-                      colorScheme="blue"
-                      variant="ghost"
-                      onClick={() => { setIsUploadOpen(true); handleClose(); }}
-                      title="Subir otra historia"
-                    />
+                    <Flex gap={2}>
+                      <IconButton
+                        icon={<AddIcon />}
+                        aria-label="Subir otra historia"
+                        size="sm"
+                        colorScheme="blue"
+                        variant="ghost"
+                        onClick={() => { setIsUploadOpen(true); handleClose(); }}
+                        title="Subir otra historia"
+                      />
+                      <IconButton
+                        icon={<DeleteIcon />}
+                        aria-label="Borrar historia"
+                        size="sm"
+                        colorScheme="red"
+                        variant="ghost"
+                        onClick={handleDeleteStory}
+                        title="Borrar historia"
+                      />
+                    </Flex>
                   )}
                 </Flex>
                 {/* Imagen y navegación */}
