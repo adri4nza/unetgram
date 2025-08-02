@@ -1,7 +1,6 @@
 import {
 	Button,
 	Flex,
-	Input,
 	Modal,
 	ModalBody,
 	ModalCloseButton,
@@ -11,17 +10,19 @@ import {
 } from "@chakra-ui/react";
 import Comment from "../Comment/Comment";
 import usePostComment from "../../hooks/usePostComment";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import MentionInput from "../Common/MentionInput";
 
 const CommentsModal = ({ isOpen, onClose, post }) => {
 	const { handlePostComment, isCommenting } = usePostComment();
 	const commentRef = useRef(null);
 	const commentsContainerRef = useRef(null);
+	const [comment, setComment] = useState("");
 	const handleSubmitComment = async (e) => {
 		// do not refresh the page, prevent it
 		e.preventDefault();
-		await handlePostComment(post.id, commentRef.current.value);
-		commentRef.current.value = "";
+		await handlePostComment(post.id, comment);
+		setComment("");
 	};
 
 	useEffect(() => {
@@ -55,7 +56,12 @@ const CommentsModal = ({ isOpen, onClose, post }) => {
 						))}
 					</Flex>
 					<form onSubmit={handleSubmitComment} style={{ marginTop: "2rem" }}>
-						<Input placeholder='Comment' size={"sm"} ref={commentRef} bg={"card"} color={"text"} borderColor={"border"} />
+						<MentionInput
+							placeholder='Comment'
+							value={comment}
+							onChange={setComment}
+							inputProps={{ size: "sm", bg: "card", color: "text", borderColor: "border" }}
+						/>
 						<Flex w={"full"} justifyContent={"flex-end"}>
 							<Button type='submit' ml={"auto"} size={"sm"} my={4} isLoading={isCommenting}>
 								Publicar

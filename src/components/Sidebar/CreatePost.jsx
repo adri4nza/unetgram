@@ -12,7 +12,6 @@ import {
 	ModalFooter,
 	ModalHeader,
 	ModalOverlay,
-	Textarea,
 	Tooltip,
 	useDisclosure,
 	useColorMode
@@ -29,6 +28,7 @@ import { useLocation } from "react-router-dom";
 import { addDoc, arrayUnion, collection, doc, updateDoc } from "firebase/firestore";
 import { firestore, storage } from "../../firebase/firebase";
 import { getDownloadURL, ref, uploadString } from "firebase/storage";
+import MentionInput from "../Common/MentionInput";
 
 const CreatePost = ({ active }) => {
 	const { isOpen, onOpen, onClose } = useDisclosure();
@@ -88,10 +88,11 @@ const CreatePost = ({ active }) => {
 					<ModalHeader>Crear publicacion</ModalHeader>
 					<ModalCloseButton />
 					<ModalBody pb={6}>
-						<Textarea
+						<MentionInput
 							placeholder='Descripcion del post...'
 							value={caption}
-							onChange={(e) => setCaption(e.target.value)}
+							onChange={setCaption}
+							inputProps={{ as: "textarea", minH: "80px" }}
 						/>
 
 						<Input type='file' hidden ref={imageRef} onChange={handleImageChange} />
