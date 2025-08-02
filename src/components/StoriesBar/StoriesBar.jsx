@@ -176,6 +176,7 @@ const StoriesBar = () => {
     const following = userData?.following || [];
     const usersToFetch = [authUser.uid, ...following];
     const storiesArr = [];
+    const now = Date.now();
     for (const uid of usersToFetch) {
       const userDocSnap = await getDoc(firestoreDoc(firestore, "users", uid));
       const userData = userDocSnap.data();
@@ -183,13 +184,22 @@ const StoriesBar = () => {
       const profilePic = userData?.profilePicURL || "";
       const q = query(collection(firestore, "stories", uid, "items"), orderBy("createdAt", "desc"));
       const snap = await getDocs(q);
-      if (!snap.empty) {
+      // Filtrar historias de menos de 24 horas
+      const validStories = snap.docs.filter(doc => {
+        const createdAt = doc.data().createdAt;
+        if (!createdAt) return false;
+        // createdAt puede ser Timestamp o Date
+        const createdAtMs = createdAt.seconds ? createdAt.seconds * 1000 : createdAt.toMillis ? createdAt.toMillis() : null;
+        if (!createdAtMs) return false;
+        return now - createdAtMs < 24 * 60 * 60 * 1000;
+      });
+      if (validStories.length > 0) {
         storiesArr.push({
           userId: uid,
           username,
           profilePic,
           isOwn: uid === authUser.uid,
-          stories: snap.docs.map(doc => ({
+          stories: validStories.map(doc => ({
             id: doc.id,
             img: doc.data().imageURL,
             createdAt: doc.data().createdAt,
