@@ -40,6 +40,7 @@ const usePostComment = () => {
 						await createMentionNotification({
 							toUid: user.uid,
 							fromUid: authUser.uid,
+							fromUsername: authUser.username, // <--- username del que menciona
 							postId,
 							commentId: undefined,
 							text: comment,

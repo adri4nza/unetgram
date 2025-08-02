@@ -29,7 +29,7 @@ import { arrayRemove, deleteDoc, doc, updateDoc } from "firebase/firestore";
 import usePostStore from "../../store/postStore";
 import Caption from "../Comment/Caption";
 
-const ProfilePost = ({ post }) => {
+const ProfilePost = ({ post, isOpen: isOpenProp, onClose: onCloseProp }) => {
 	const { isOpen, onOpen, onClose } = useDisclosure();
 	const userProfile = useUserProfileStore((state) => state.userProfile);
 	const authUser = useAuthStore((state) => state.user);
@@ -62,6 +62,7 @@ const ProfilePost = ({ post }) => {
 		}
 	};
 
+	const isControlled = isOpenProp !== undefined && onCloseProp !== undefined;
 	return (
 		<>
 			<GridItem
@@ -72,7 +73,7 @@ const ProfilePost = ({ post }) => {
 				borderColor={"whiteAlpha.300"}
 				position={"relative"}
 				aspectRatio={1 / 1}
-				onClick={onOpen}
+				onClick={isControlled ? undefined : onOpen}
 			>
 				<Flex
 					opacity={0}
@@ -106,7 +107,7 @@ const ProfilePost = ({ post }) => {
 				<Image src={post.imageURL} alt='profile post' w={"100%"} h={"100%"} objectFit={"cover"} />
 			</GridItem>
 
-			<Modal isOpen={isOpen} onClose={onClose} isCentered={true} size={{ base: "3xl", md: "5xl" }}>
+			<Modal isOpen={isControlled ? isOpenProp : isOpen} onClose={isControlled ? onCloseProp : onClose} isCentered={true} size={{ base: "3xl", md: "5xl" }}>
 				<ModalOverlay />
 				<ModalContent bg={"card"} borderRadius={8} border="1px solid" borderColor="border">
 					<ModalCloseButton />

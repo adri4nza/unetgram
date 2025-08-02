@@ -1,9 +1,29 @@
 import { Box, Container, Flex, Skeleton, SkeletonCircle, Text, VStack } from "@chakra-ui/react";
+import { useState, useEffect } from "react";
 import FeedPost from "./FeedPost";
 import useGetFeedPosts from "../../hooks/useGetFeedPosts";
+import ProfilePost from "../Profile/ProfilePost";
+import { useSearchParams } from "react-router-dom";
 
-const FeedPosts = () => {
+const FeedPosts = ({ postId }) => {
 	const { isLoading, posts } = useGetFeedPosts();
+	const [modalPost, setModalPost] = useState(null);
+	const [searchParams, setSearchParams] = useSearchParams();
+
+	useEffect(() => {
+		if (postId && posts.length > 0) {
+			const found = posts.find((p) => p.id === postId);
+			setModalPost(found || null);
+		} else {
+			setModalPost(null);
+		}
+	}, [postId, posts]);
+
+	const handleCloseModal = () => {
+		setModalPost(null);
+		searchParams.delete("postId");
+		setSearchParams(searchParams, { replace: true });
+	};
 
 	return (
 		<Container maxW={"container.sm"} py={10} px={2}>
@@ -31,6 +51,11 @@ const FeedPosts = () => {
 					</Text>
 					<Text color={"red.400"}>Stop coding and go make some!!</Text>
 				</>
+			)}
+
+			{/* Modal para mostrar el post completo si postId está presente */}
+			{modalPost && modalPost.userProfile && (
+				<ProfilePost post={modalPost} isOpen={!!modalPost} onClose={handleCloseModal} />
 			)}
 		</Container>
 	);

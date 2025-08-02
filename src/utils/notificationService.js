@@ -1,21 +1,13 @@
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { firestore } from "../firebase/firebase";
 
-/**
- * Crea una notificación de mención para un usuario.
- * @param {Object} params
- * @param {string} toUid - UID del usuario que recibe la notificación
- * @param {string} fromUid - UID del usuario que menciona
- * @param {string} postId - ID del post relacionado
- * @param {string} [commentId] - ID del comentario (si aplica)
- * @param {string} [text] - Texto de la notificación
- */
-export async function createMentionNotification({ toUid, fromUid, postId, commentId = null, text = "" }) {
-  if (!toUid || !fromUid || !postId) return;
+export async function createMentionNotification({ toUid, fromUid, fromUsername, postId, commentId = null, text = "" }) {
+  if (!toUid || !fromUid || !fromUsername || !postId) return;
   const notification = {
     type: "mention",
     toUid,
     fromUid,
+    fromUsername, // username del que menciona
     postId,
     commentId: commentId || null,
     text,
