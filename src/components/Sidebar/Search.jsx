@@ -13,7 +13,8 @@ import {
 	ModalOverlay,
 	Tooltip,
 	useDisclosure,
-	useColorMode
+	useColorMode,
+	VStack
 } from "@chakra-ui/react";
 import { HiOutlineMagnifyingGlass, HiMagnifyingGlass } from "react-icons/hi2";
 import useSearchUser from "../../hooks/useSearchUser";
@@ -24,7 +25,7 @@ const Search = ({ active }) => {
 	const { isOpen, onOpen, onClose } = useDisclosure();
 	const { colorMode } = useColorMode();
 	const searchRef = useRef(null);
-	const { user, isLoading, getUserProfile, setUser } = useSearchUser();
+	const { users, isLoading, getUserProfile, setUsers } = useSearchUser();
 	const iconColor = colorMode === "light" ? "#000" : "#fff";
 
 	const handleSearchUser = (e) => {
@@ -80,7 +81,13 @@ const Search = ({ active }) => {
 								</Button>
 							</Flex>
 						</form>
-						{user && <SuggestedUser user={user} setUser={setUser} />}
+						{users && users.length > 0 && (
+							<VStack mt={4} align="stretch">
+								{users.map(user => (
+									<SuggestedUser user={user} key={user.uid} />
+								))}
+							</VStack>
+						)}
 					</ModalBody>
 				</ModalContent>
 			</Modal>
