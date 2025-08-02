@@ -4,6 +4,7 @@ import AuthPage from "./pages/AuthPage/AuthPage";
 import PageLayout from "./Layouts/PageLayout/PageLayout";
 import ProfilePage from "./pages/ProfilePage/ProfilePage";
 import ChatsPage from "./pages/ChatsPage/ChatsPage";
+import NotificationsPage from "./pages/NotificationsPage/NotificationsPage";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth } from "./firebase/firebase";
 
@@ -17,6 +18,7 @@ function App() {
 				<Route path='/auth' element={!authUser ? <AuthPage /> : <Navigate to='/' />} />
 				<Route path='/:username' element={<ProfilePage />} />
 				<Route path='/chats' element={authUser ? <ChatsPage /> : <Navigate to='/auth' />} />
+				<Route path='/notifications' element={authUser ? <NotificationsPage /> : <Navigate to='/auth' />} />
 			</Routes>
 		</PageLayout>
 	);
