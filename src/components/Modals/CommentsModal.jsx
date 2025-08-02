@@ -38,10 +38,10 @@ const CommentsModal = ({ isOpen, onClose, post }) => {
 	return (
 		<Modal isOpen={isOpen} onClose={onClose} motionPreset='slideInLeft'>
 			<ModalOverlay />
-			<ModalContent bg={"black"} border={"1px solid gray"} maxW={"400px"}>
+			<ModalContent bg={"card"} borderRadius={8} border="1px solid" borderColor={"border"} maxW={"400px"}>
 				<ModalHeader>Comentarios</ModalHeader>
 				<ModalCloseButton />
-				<ModalBody pb={6}>
+				<ModalBody pb={6} bg={"card"}>
 					<Flex
 						mb={4}
 						gap={4}
@@ -55,7 +55,7 @@ const CommentsModal = ({ isOpen, onClose, post }) => {
 						))}
 					</Flex>
 					<form onSubmit={handleSubmitComment} style={{ marginTop: "2rem" }}>
-						<Input placeholder='Comment' size={"sm"} ref={commentRef} />
+						<Input placeholder='Comment' size={"sm"} ref={commentRef} bg={"card"} color={"text"} borderColor={"border"} />
 						<Flex w={"full"} justifyContent={"flex-end"}>
 							<Button type='submit' ml={"auto"} size={"sm"} my={4} isLoading={isCommenting}>
 								Publicar

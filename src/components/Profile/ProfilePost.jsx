@@ -76,28 +76,27 @@ const ProfilePost = ({ post }) => {
 			>
 				<Flex
 					opacity={0}
-					_hover={{ opacity: 1 }}
+					_hover={{ opacity: 1, bg: "rgba(51, 47, 47, 0.456)" }}
 					position={"absolute"}
 					top={0}
 					left={0}
 					right={0}
 					bottom={0}
-					bg={"blackAlpha.700"}
 					transition={"all 0.3s ease"}
 					zIndex={1}
 					justifyContent={"center"}
 				>
 					<Flex alignItems={"center"} justifyContent={"center"} gap={50}>
-						<Flex>
+						<Flex color={"white"} _hover={{ color: "primary" }}>
 							<AiFillHeart size={20} />
-							<Text fontWeight={"bold"} ml={2}>
+							<Text fontWeight={"bold"} ml={2} color={"white"}>
 								{post.likes.length}
 							</Text>
 						</Flex>
 
-						<Flex>
+						<Flex color={"white"} _hover={{ color: "primary" }}>
 							<FaComment size={20} />
-							<Text fontWeight={"bold"} ml={2}>
+							<Text fontWeight={"bold"} ml={2} color={"white"}>
 								{post.comments.length}
 							</Text>
 						</Flex>
@@ -109,9 +108,9 @@ const ProfilePost = ({ post }) => {
 
 			<Modal isOpen={isOpen} onClose={onClose} isCentered={true} size={{ base: "3xl", md: "5xl" }}>
 				<ModalOverlay />
-				<ModalContent>
+				<ModalContent bg={"card"} borderRadius={8} border="1px solid" borderColor="border">
 					<ModalCloseButton />
-					<ModalBody bg={"black"} pb={5}>
+					<ModalBody bg={"card"} pb={5}>
 						<Flex
 							gap='4'
 							w={{ base: "90%", sm: "70%", md: "full" }}
@@ -123,7 +122,7 @@ const ProfilePost = ({ post }) => {
 								borderRadius={4}
 								overflow={"hidden"}
 								border={"1px solid"}
-								borderColor={"whiteAlpha.300"}
+								borderColor={"border"}
 								flex={1.5}
 								justifyContent={"center"}
 								alignItems={"center"}
