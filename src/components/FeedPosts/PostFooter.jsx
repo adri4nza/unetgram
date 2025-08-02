@@ -1,6 +1,7 @@
-import { Box, Button, Flex, Input, InputGroup, InputRightElement, Text, useDisclosure } from "@chakra-ui/react";
+import { Box, Button, Flex, Input, InputGroup, InputRightElement, Text, useDisclosure, useColorMode } from "@chakra-ui/react";
 import { useRef, useState } from "react";
-import { CommentLogo, NotificationsLogo, UnlikeLogo } from "../../assets/constants";
+import { AiOutlineHeart, AiFillHeart } from "react-icons/ai";
+import { FaRegComment } from "react-icons/fa";
 import usePostComment from "../../hooks/usePostComment";
 import useAuthStore from "../../store/authStore";
 import useLikePost from "../../hooks/useLikePost";
@@ -14,6 +15,9 @@ const PostFooter = ({ post, isProfilePage, creatorProfile }) => {
 	const commentRef = useRef(null);
 	const { handleLikePost, isLiked, likes } = useLikePost(post);
 	const { isOpen, onOpen, onClose } = useDisclosure();
+	const { colorMode } = useColorMode();
+	const iconColor = colorMode === "light" ? "#000" : "#fff";
+	const likeColor = isLiked ? "#e53e3e" : iconColor;
 
 	const handleSubmitComment = async () => {
 		await handlePostComment(post.id, comment);
@@ -23,12 +27,16 @@ const PostFooter = ({ post, isProfilePage, creatorProfile }) => {
 	return (
 		<Box mb={10} marginTop={"auto"}>
 			<Flex alignItems={"center"} gap={4} w={"full"} pt={0} mb={2} mt={4}>
-				<Box onClick={handleLikePost} cursor={"pointer"} fontSize={18}>
-					{!isLiked ? <NotificationsLogo /> : <UnlikeLogo />}
+				<Box onClick={handleLikePost} cursor={"pointer"} fontSize={22}>
+					{isLiked ? (
+						<AiFillHeart size={22} color={likeColor} />
+					) : (
+						<AiOutlineHeart size={22} color={iconColor} />
+					)}
 				</Box>
 
-				<Box cursor={"pointer"} fontSize={18} onClick={() => commentRef.current.focus()}>
-					<CommentLogo />
+				<Box cursor={"pointer"} fontSize={20} onClick={() => commentRef.current.focus()}>
+					<FaRegComment size={20} color={iconColor} />
 				</Box>
 			</Flex>
 			<Text fontWeight={600} fontSize={"sm"}>
@@ -37,7 +45,7 @@ const PostFooter = ({ post, isProfilePage, creatorProfile }) => {
 
 			{isProfilePage && (
 				<Text fontSize='12' color={"gray"}>
-					Posted {timeAgo(post.createdAt)}
+					Publicado {timeAgo(post.createdAt)}
 				</Text>
 			)}
 

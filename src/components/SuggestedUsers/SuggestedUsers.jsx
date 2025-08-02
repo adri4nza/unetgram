@@ -14,7 +14,7 @@ const SuggestedUsers = () => {
 			{suggestedUsers.length !== 0 && (
 				<Flex alignItems={"center"} justifyContent={"space-between"} w={"full"}>
 					<Text fontSize={12} fontWeight={"bold"} color={"gray.500"}>
-						Suggested for you
+						Sugeridos para ti
 					</Text>
 				</Flex>
 			)}
