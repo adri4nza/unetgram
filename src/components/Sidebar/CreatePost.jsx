@@ -84,7 +84,7 @@ const CreatePost = ({ active }) => {
 			<Modal isOpen={isOpen} onClose={onClose} size='xl'>
 				<ModalOverlay />
 
-				<ModalContent bg={"black"} border={"1px solid gray"}>
+				<ModalContent bg={"card"} border="1px solid" borderColor="border">
 					<ModalHeader>Crear publicacion</ModalHeader>
 					<ModalCloseButton />
 					<ModalBody pb={6}>

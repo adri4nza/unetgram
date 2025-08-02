@@ -1,4 +1,4 @@
-import { Box, Heading, Flex, VStack, Avatar, Text, Input, IconButton, useColorModeValue, Spinner } from "@chakra-ui/react";
+import { Box, Heading, Flex, VStack, Avatar, Text, Input, IconButton, Spinner } from "@chakra-ui/react";
 import { useState, useEffect, useRef } from "react";
 import { ArrowForwardIcon, ArrowBackIcon } from "@chakra-ui/icons";
 import { firestore, auth } from "../../firebase/firebase";
@@ -26,13 +26,6 @@ const ChatsPage = () => {
 	const [showChat, setShowChat] = useState(false); // solo para mobile
 	const messagesEndRef = useRef(null);
 
-	const sidebarBg = useColorModeValue("gray.900", "black");
-	const sidebarBorder = useColorModeValue("whiteAlpha.300", "whiteAlpha.300");
-	const chatBg = useColorModeValue("gray.900", "black");
-	const selectedBg = useColorModeValue("blue.900", "blue.900");
-	const inputBg = useColorModeValue("gray.700", "gray.700");
-	const textColor = useColorModeValue("whiteAlpha.900", "whiteAlpha.900");
-	const secondaryText = useColorModeValue("gray.400", "gray.400");
 	// Obtener usuarios seguidos
 	useEffect(() => {
 		const fetchFollowedUsers = async () => {
@@ -97,24 +90,25 @@ const ChatsPage = () => {
 	};
 
 	return (
-		<Flex h="80vh" p={4} gap={4}>
+		<Flex h="80vh" p={4} gap={4} bg="bg">
 			{/* Lista de conversaciones */}
 			<Box
 				w={{ base: showChat ? "0" : "100%", md: "300px" }}
 				minW={{ base: showChat ? "0" : "100%", md: "300px" }}
 				maxW={{ base: showChat ? "0" : "100%", md: "300px" }}
 				display={{ base: showChat ? "none" : "block", md: "block" }}
-				bg={sidebarBg}
-				borderRight={{ base: "none", md: `1px solid ${sidebarBorder}` }}
+				bg="card"
+				borderRight={{ base: "none", md: "1px solid" }}
+				borderColor={{ base: undefined, md: "border" }}
 				pr={2}
 				pl={2}
 				borderRadius={8}
 				transition="all 0.3s"
 			>
-				<Heading size="sm" mb={4} ml={6} mt={4} color={textColor}>Chats</Heading>
+				<Heading size="sm" mb={4} ml={6} mt={4} color="text">Chats</Heading>
 				<VStack align="stretch" spacing={2}>
 					{followedUsers.length === 0 ? (
-						<Text color={secondaryText}>No sigues a ningún usuario.</Text>
+						<Text color="text">No sigues a ningún usuario.</Text>
 					) : followedUsers.map((conv) => (
 						<Flex
 							key={conv.uid}
@@ -122,9 +116,9 @@ const ChatsPage = () => {
 							gap={3}
 							p={2}
 							borderRadius={8}
-							bg={selectedChat?.uid === conv.uid ? selectedBg : "transparent"}
+							bg={selectedChat?.uid === conv.uid ? "primary" : "transparent"}
 							cursor="pointer"
-							_hover={{ bg: "whiteAlpha.200" }}
+							_hover={selectedChat?.uid !== conv.uid ? { bg: "hover" } : {}}
 							onClick={() => {
 								setSelectedChat(conv);
 								if (window.innerWidth < 768) setShowChat(true);
@@ -132,8 +126,8 @@ const ChatsPage = () => {
 						>
 							<Avatar src={conv.profilePicURL} size="sm" />
 							<Box>
-								<Text fontWeight="bold" fontSize="sm" color={textColor}>@{conv.username}</Text>
-								<Text fontSize="xs" color={secondaryText} noOfLines={1}>{conv.fullName}</Text>
+								<Text fontWeight="bold" fontSize="sm" color="text">@{conv.username}</Text>
+								<Text fontSize="xs" color="text" noOfLines={1}>{conv.fullName}</Text>
 							</Box>
 						</Flex>
 					))}
@@ -145,10 +139,11 @@ const ChatsPage = () => {
 				flex={1}
 				direction="column"
 				justify="space-between"
-				bg={chatBg}
+				bg="card"
 				borderRadius={8}
 				p={4}
-				border={`1px solid ${sidebarBorder}`}
+				border="1px solid"
+				borderColor="border"
 				display={{ base: showChat ? "flex" : "none", md: "flex" }}
 				transition="all 0.3s"
 			>
@@ -167,14 +162,14 @@ const ChatsPage = () => {
 								/>
 							)}
 							<Avatar src={selectedChat.profilePicURL} size="md" />
-							<Text fontWeight="bold" fontSize="lg" color={textColor}>@{selectedChat.username}</Text>
+							<Text fontWeight="bold" fontSize="lg" color="text">@{selectedChat.username}</Text>
 						</Flex>
 					)}
 					<Box minH="300px" maxH="400px" mb={4} overflowY="auto" display="flex" flexDirection="column">
 						{loadingMessages ? (
-							<Spinner size="lg" color="blue.400" thickness="4px" alignSelf="center" />
+							<Spinner size="lg" color="primary" thickness="4px" alignSelf="center" />
 						) : messages.length === 0 ? (
-							<Text color={secondaryText}>No hay mensajes aún.</Text>
+							<Text color="text">No hay mensajes aún.</Text>
 						) : (
 							messages.map(msg => (
 								<Box
@@ -184,8 +179,8 @@ const ChatsPage = () => {
 									mb={2}
 								>
 									<Box
-										bg={msg.senderId === authUser.uid ? "blue.700" : "gray.700"}
-										color={textColor}
+										bg={msg.senderId === authUser.uid ? "primary" : "bg"}
+										color={msg.senderId === authUser.uid ? "#fff" : "text"}
 										px={3}
 										py={2}
 										borderRadius={8}
@@ -205,9 +200,9 @@ const ChatsPage = () => {
 						placeholder="Escribe un mensaje..."
 						value={message}
 						onChange={e => setMessage(e.target.value)}
-						bg={inputBg}
-						color={textColor}
-						borderColor={sidebarBorder}
+						bg="bg"
+						color="text"
+						borderColor="border"
 						onKeyDown={e => { if (e.key === "Enter") handleSendMessage(); }}
 					/>
 					<IconButton

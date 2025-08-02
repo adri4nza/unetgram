@@ -289,14 +289,14 @@ const StoriesBar = () => {
       {/* Modal de subida de historia */}
       <Modal isOpen={isUploadOpen} onClose={handleUploadModalClose} isCentered size="sm">
         <ModalOverlay />
-        <ModalContent bg="black" borderRadius="lg">
-          <ModalCloseButton color="white" />
+        <ModalContent bg="card" borderRadius="lg">
+          <ModalCloseButton color="text" />
           <ModalBody p={4} display="flex" flexDirection="column" alignItems="center">
-            <Text color="white" fontWeight="bold" mb={4}>Subir nueva historia</Text>
+            <Text color="text" fontWeight="bold" mb={4}>Subir nueva historia</Text>
             <input type="file" accept="image/*,video/*" style={{ display: "none" }} id="story-upload-input" onChange={handleFileChange} />
             {!previewUrl && (
               <label htmlFor="story-upload-input">
-                <Box as="span" color="white" bg="blue.500" px={4} py={2} borderRadius="md" mb={4} _hover={{ bg: "blue.600" }} cursor="pointer">
+                <Box as="span" color="text" bg="primary" px={4} py={2} borderRadius="md" mb={4} _hover={{ bg: "hover" }} cursor="pointer">
                   Seleccionar archivo
                 </Box>
               </label>
@@ -305,7 +305,7 @@ const StoriesBar = () => {
               <Image src={previewUrl} alt="preview" maxH="250px" borderRadius="md" mb={4} />
             )}
             {previewUrl && (
-              <Box as="button" color="white" bg="blue.500" px={4} py={2} borderRadius="md" _hover={{ bg: "blue.600" }} onClick={handleUploadStory} isLoading={isUploading} disabled={isUploading}>
+              <Box as="button" color="text" bg="primary" px={4} py={2} borderRadius="md" _hover={{ bg: "hover" }} onClick={handleUploadStory} isLoading={isUploading} disabled={isUploading}>
                 {isUploading ? "Subiendo..." : "Subir historia"}
               </Box>
             )}
@@ -314,7 +314,7 @@ const StoriesBar = () => {
       </Modal>
       <Modal isOpen={isOpen} onClose={handleClose} isCentered size="md">
         <ModalOverlay />
-        <ModalContent bg="black" borderRadius="lg" minW="350px">
+        <ModalContent bg="card" borderRadius="lg" minW="350px">
           <ModalBody p={4} display="flex" flexDirection="column" alignItems="center" position="relative">
             {selectedUser && selectedStory && (
               <>
@@ -343,7 +343,7 @@ const StoriesBar = () => {
                 <Flex w="full" alignItems="center" justifyContent="space-between" mb={2} px={1}>
                   <Flex alignItems="center" gap={2}>
                     <Avatar src={selectedUser.profilePic || undefined} size="md" />
-                    <Text color="white" fontWeight="bold">{selectedUser.username}</Text>
+                    <Text color="text" fontWeight="bold">{selectedUser.username}</Text>
                   </Flex>
                   {selectedUser.isOwn && (
                     <Flex gap={2}>
@@ -379,7 +379,7 @@ const StoriesBar = () => {
                     top="50%"
                     transform="translateY(-50%)"
                     bg="transparent"
-                    color="white"
+                    color="text"
                     _hover={{ bg: "whiteAlpha.300" }}
                   />
                   <Image src={selectedStory.img} alt="story" borderRadius="md" maxH="400px" maxW="90%" objectFit="contain" mx="auto" />
@@ -392,7 +392,7 @@ const StoriesBar = () => {
                     top="50%"
                     transform="translateY(-50%)"
                     bg="transparent"
-                    color="white"
+                    color="text"
                     _hover={{ bg: "whiteAlpha.300" }}
                   />
                 </Box>

@@ -28,6 +28,34 @@ const config = {
 const theme = extendTheme({
 	config,
 	styles,
+	semanticTokens: {
+		colors: {
+			bg: {
+				default: "#fafafa",
+				_dark: "#111",
+			},
+			text: {
+				default: "#222",
+				_dark: "#fff",
+			},
+			border: {
+				default: "#dbdbdb",
+				_dark: "#262626",
+			},
+			card: {
+				default: "#fff",
+				_dark: "#181818",
+			},
+			primary: {
+				default: "#0095f6",
+				_dark: "#0095f6",
+			},
+			hover: {
+				default: "#e8f0fe",
+				_dark: "#4D4D4D",
+			},
+		},
+	},
 });
 
 ReactDOM.createRoot(document.getElementById("root")).render(
