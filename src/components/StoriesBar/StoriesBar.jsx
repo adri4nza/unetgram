@@ -204,11 +204,11 @@ const StoriesBar = () => {
       w="full"
       py={4}
       px={2}
-      bg="black"
-      borderBottomWidth={1}
-      borderColor="gray.700"
+      // bg="black"
+      // borderBottomWidth={1}
+      // borderColor="gray.700"
       zIndex={10}
-      boxShadow="md"
+      // boxShadow="md"
     >
       <Flex gap={4} overflowX="auto">
         {loadingStories ? (

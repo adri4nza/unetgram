@@ -1,17 +1,22 @@
-import { Container, Flex, Link, Skeleton, SkeletonCircle, Text, VStack } from "@chakra-ui/react";
+import { Box, Container, Flex, Link, Skeleton, SkeletonCircle, Text, VStack } from "@chakra-ui/react";
 import ProfileHeader from "../../components/Profile/ProfileHeader";
 import ProfileTabs from "../../components/Profile/ProfileTabs";
 import ProfilePosts from "../../components/Profile/ProfilePosts";
 import useGetUserProfileByUsername from "../../hooks/useGetUserProfileByUsername";
 import { useParams } from "react-router-dom";
 import { Link as RouterLink } from "react-router-dom";
+import SuggestedUsers from "../../components/SuggestedUsers/SuggestedUsers";
+import useAuthStore from "../../store/authStore";
 
 const ProfilePage = () => {
 	const { username } = useParams();
 	const { isLoading, userProfile } = useGetUserProfileByUsername(username);
+	const authUser = useAuthStore((state) => state.user);
 
 	const userNotFound = !isLoading && !userProfile;
 	if (userNotFound) return <UserNotFound />;
+
+	const isOwnProfile = authUser && userProfile && authUser.username === userProfile.username;
 
 	return (
 		<Container maxW='container.lg' py={5}>
@@ -19,6 +24,11 @@ const ProfilePage = () => {
 				{!isLoading && userProfile && <ProfileHeader />}
 				{isLoading && <ProfileHeaderSkeleton />}
 			</Flex>
+			{isOwnProfile && (
+				<Box mt={0} pt={0}>
+					<SuggestedUsers />
+				</Box>
+			)}
 			<Flex
 				px={{ base: 2, sm: 4 }}
 				maxW={"full"}
