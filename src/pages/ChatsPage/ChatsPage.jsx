@@ -13,8 +13,10 @@ import {
 	where,
 	getDocs,
 	doc,
-	getDoc
+	getDoc,
+	deleteDoc,
 } from "firebase/firestore";
+import { MdDelete } from "react-icons/md";
 
 const ChatsPage = () => {
 	const [authUser] = useAuthState(auth);
@@ -87,6 +89,17 @@ const ChatsPage = () => {
 			createdAt: serverTimestamp(),
 		});
 		setMessage("");
+	};
+
+	const handleDeleteChat = async () => {
+		if (!authUser || !selectedChat) return;
+		if (!window.confirm("¿Seguro que quieres eliminar todos los mensajes de este chat?")) return;
+		const chatId = getChatId(authUser.uid, selectedChat.uid);
+		const q = query(collection(firestore, "messages"), where("chatId", "==", chatId));
+		const snapshot = await getDocs(q);
+		const batchDeletes = snapshot.docs.map(docSnap => deleteDoc(docSnap.ref));
+		await Promise.all(batchDeletes);
+		setMessages([]);
 	};
 
 	return (
@@ -163,6 +176,16 @@ const ChatsPage = () => {
 							)}
 							<Avatar src={selectedChat.profilePicURL} size="md" />
 							<Text fontWeight="bold" fontSize="lg" color="text">@{selectedChat.username}</Text>
+							{/* Botón eliminar chat */}
+							<IconButton
+								aria-label="Eliminar chat"
+								icon={<MdDelete />}
+								colorScheme="red"
+								variant="ghost"
+								size="sm"
+								onClick={handleDeleteChat}
+								ml={2}
+							/>
 						</Flex>
 					)}
 					<Box minH="300px" maxH="400px" mb={4} overflowY="auto" display="flex" flexDirection="column">
