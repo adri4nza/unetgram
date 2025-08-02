@@ -192,11 +192,14 @@ const StoriesBar = () => {
                 boxShadow={user.isOwn ? "0 0 0 2px #3182ce" : "none"}
                 cursor={user.isOwn ? "pointer" : "pointer"}
                 onClick={() => {
-                  if (user.isOwn) setIsUploadOpen(true);
-                  else handleStoryClick(idx);
+                  if (user.isOwn) {
+                    if (user.stories.length > 0) handleStoryClick(idx);
+                    else setIsUploadOpen(true);
+                  } else handleStoryClick(idx);
                 }}
               />
-              {user.isOwn && (
+              {/* Solo mostrar el + si el usuario NO tiene historias */}
+              {user.isOwn && user.stories.length === 0 && (
                 <Box
                   position="absolute"
                   bottom={2}
@@ -214,7 +217,7 @@ const StoriesBar = () => {
                 </Box>
               )}
               <Text mt={2} fontSize="sm" color="white" noOfLines={1} maxW={16}>
-                {user.isOwn ? "Tu historia" : user.username}
+                {user.isOwn ? "Tu" : user.username}
               </Text>
             </Box>
           ))
@@ -247,7 +250,6 @@ const StoriesBar = () => {
       <Modal isOpen={isOpen} onClose={handleClose} isCentered size="md">
         <ModalOverlay />
         <ModalContent bg="black" borderRadius="lg" minW="350px">
-          <ModalCloseButton color="white" />
           <ModalBody p={4} display="flex" flexDirection="column" alignItems="center" position="relative">
             {selectedUser && selectedStory && (
               <>
@@ -260,8 +262,8 @@ const StoriesBar = () => {
                         idx < selectedStoryIdx
                           ? 100
                           : idx === selectedStoryIdx
-                          ? progress
-                          : 0
+                            ? progress
+                            : 0
                       }
                       size="xs"
                       flex={1}
@@ -272,9 +274,26 @@ const StoriesBar = () => {
                     />
                   ))}
                 </Flex>
-                <Avatar src={selectedUser.profilePic || undefined} size="xl" mb={4} />
-                <Text color="white" fontWeight="bold" mb={2}>{selectedUser.username}</Text>
-                <Box position="relative" w="full" display="flex" alignItems="center" justifyContent="center">
+                {/* Header: avatar, username, botón subir */}
+                <Flex w="full" alignItems="center" justifyContent="space-between" mb={2} px={1}>
+                  <Flex alignItems="center" gap={2}>
+                    <Avatar src={selectedUser.profilePic || undefined} size="md" />
+                    <Text color="white" fontWeight="bold">{selectedUser.username}</Text>
+                  </Flex>
+                  {selectedUser.isOwn && (
+                    <IconButton
+                      icon={<AddIcon />}
+                      aria-label="Subir otra historia"
+                      size="sm"
+                      colorScheme="blue"
+                      variant="ghost"
+                      onClick={() => { setIsUploadOpen(true); handleClose(); }}
+                      title="Subir otra historia"
+                    />
+                  )}
+                </Flex>
+                {/* Imagen y navegación */}
+                <Box position="relative" w="full" display="flex" alignItems="center" justifyContent="center" minH="350px">
                   <IconButton
                     icon={<ChevronLeftIcon boxSize={6} />}
                     aria-label="Anterior"
@@ -287,7 +306,7 @@ const StoriesBar = () => {
                     color="white"
                     _hover={{ bg: "whiteAlpha.300" }}
                   />
-                  <Image src={selectedStory.img} alt="story" borderRadius="md" maxH="350px" maxW="full" objectFit="contain" />
+                  <Image src={selectedStory.img} alt="story" borderRadius="md" maxH="400px" maxW="90%" objectFit="contain" mx="auto" />
                   <IconButton
                     icon={<ChevronRightIcon boxSize={6} />}
                     aria-label="Siguiente"
