@@ -32,10 +32,10 @@ const PostHeader = ({ post, creatorProfile }) => {
 					size={"xs"}
 					bg={"transparent"}
 					fontSize={12}
-					color={"blue.500"}
+					color={"follow_unfollow"}
 					fontWeight={"bold"}
 					_hover={{
-						color: "white",
+						color: "follow_unfollow_hover",
 					}}
 					transition={"0.2s ease-in-out"}
 					onClick={handleFollowUser}

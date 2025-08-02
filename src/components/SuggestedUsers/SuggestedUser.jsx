@@ -3,19 +3,9 @@ import useFollowUser from "../../hooks/useFollowUser";
 import useAuthStore from "../../store/authStore";
 import { Link } from "react-router-dom";
 
-const SuggestedUser = ({ user, setUser }) => {
+const SuggestedUser = ({ user }) => {
 	const { isFollowing, isUpdating, handleFollowUser } = useFollowUser(user.uid);
 	const authUser = useAuthStore((state) => state.user);
-
-	const onFollowUser = async () => {
-		await handleFollowUser();
-		setUser({
-			...user,
-			followers: isFollowing
-				? user.followers.filter((follower) => follower.uid !== authUser.uid)
-				: [...user.followers, authUser],
-		});
-	};
 
 	return (
 		<Flex justifyContent={"space-between"} alignItems={"center"} w={"full"}>
@@ -41,10 +31,10 @@ const SuggestedUser = ({ user, setUser }) => {
 					p={0}
 					h={"max-content"}
 					fontWeight={"medium"}
-					color={"blue.400"}
+					color={"follow_unfollow"}
 					cursor={"pointer"}
-					_hover={{ color: "white" }}
-					onClick={onFollowUser}
+					_hover={{ color: "follow_unfollow_hover" }}
+					onClick={handleFollowUser}
 					isLoading={isUpdating}
 				>
 					{isFollowing ? "Unfollow" : "Follow"}

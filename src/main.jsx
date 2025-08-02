@@ -54,6 +54,14 @@ const theme = extendTheme({
 				default: "#e8f0fe",
 				_dark: "#4D4D4D",
 			},
+			follow_unfollow: {
+				default: "#0095f6",
+				_dark: "#0095f6",
+			},
+			follow_unfollow_hover: {
+				default: "#4D4D4D",
+				_dark: "#e8f0fe",	
+			},
 		},
 	},
 });

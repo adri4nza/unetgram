@@ -4,8 +4,7 @@ import useAuthStore from "../../store/authStore";
 import EditProfile from "./EditProfile";
 import useFollowUser from "../../hooks/useFollowUser";
 
-const ProfileHeader = () => {
-	const { userProfile } = useUserProfileStore();
+const ProfileHeader = ({ userProfile, onFollowersClick, onFollowingClick }) => {
 	const authUser = useAuthStore((state) => state.user);
 	const { isOpen, onOpen, onClose } = useDisclosure();
 	const { isFollowing, isUpdating, handleFollowUser } = useFollowUser(userProfile?.uid);
@@ -63,13 +62,25 @@ const ProfileHeader = () => {
 						</Text>
 						{userProfile.posts.length === 1 ? " publicacion" : " publicaciones"}
 					</Text>
-					<Text fontSize={{ base: "xs", md: "sm" }}>
+					<Text
+						fontSize={{ base: "xs", md: "sm" }}
+						cursor="pointer"
+						color="blue.500"
+						_hover={{ textDecoration: "underline" }}
+						onClick={onFollowersClick}
+					>
 						<Text as='span' fontWeight={"bold"} mr={1}>
 							{userProfile.followers.length}
 						</Text>
 						seguidores
 					</Text>
-					<Text fontSize={{ base: "xs", md: "sm" }}>
+					<Text
+						fontSize={{ base: "xs", md: "sm" }}
+						cursor="pointer"
+						color="blue.500"
+						_hover={{ textDecoration: "underline" }}
+						onClick={onFollowingClick}
+					>
 						<Text as='span' fontWeight={"bold"} mr={1}>
 							{userProfile.following.length}
 						</Text>

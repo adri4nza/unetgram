@@ -28,7 +28,7 @@ const useFollowUser = (userId) => {
 			});
 
 			// Si el usuario está siguiendo (no está deshaciendo el seguimiento)
-			if (!isFollowing) {
+			if (false) { //todo QUITAR ESTO
 				try {
 					// Obtener los datos del usuario que está siendo seguido para obtener su correo electrónico
 					const userToFollowDoc = await getDoc(userToFollowOrUnfollorRef);
@@ -70,11 +70,21 @@ const useFollowUser = (userId) => {
 					...authUser,
 					following: authUser.following.filter((uid) => uid !== userId),
 				});
-				if (userProfile)
+
+				// Si el perfil en el store es el usuario objetivo, actualiza followers
+				if (userProfile && userProfile.uid === userId) {
 					setUserProfile({
 						...userProfile,
 						followers: userProfile.followers.filter((uid) => uid !== authUser.uid),
 					});
+				}
+				// Si el perfil en el store es el usuario logueado, actualiza following
+				if (userProfile && userProfile.uid === authUser.uid) {
+					setUserProfile({
+						...userProfile,
+						following: userProfile.following.filter((uid) => uid !== userId),
+					});
+				}
 
 				localStorage.setItem(
 					"user-info",
@@ -91,11 +101,20 @@ const useFollowUser = (userId) => {
 					following: [...authUser.following, userId],
 				});
 
-				if (userProfile)
+				// Si el perfil en el store es el usuario objetivo, actualiza followers
+				if (userProfile && userProfile.uid === userId) {
 					setUserProfile({
 						...userProfile,
 						followers: [...userProfile.followers, authUser.uid],
 					});
+				}
+				// Si el perfil en el store es el usuario logueado, actualiza following
+				if (userProfile && userProfile.uid === authUser.uid) {
+					setUserProfile({
+						...userProfile,
+						following: [...userProfile.following, userId],
+					});
+				}
 
 				localStorage.setItem(
 					"user-info",
