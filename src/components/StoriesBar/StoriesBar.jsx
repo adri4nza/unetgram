@@ -2,11 +2,22 @@ import { Box, Avatar, Text, Flex, Modal, ModalOverlay, ModalContent, ModalBody, 
 import { useState, useEffect } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, AddIcon, DeleteIcon } from "@chakra-ui/icons";
 import { firestore, storage } from "../../firebase/firebase";
-import { addDoc, collection, serverTimestamp, deleteDoc, doc as firestoreDoc } from "firebase/firestore";
 import { ref, uploadString, getDownloadURL, deleteObject } from "firebase/storage";
 import useAuthStore from "../../store/authStore";
 import useShowToast from "../../hooks/useShowToast";
-import { getDocs, doc, getDoc, query, orderBy } from "firebase/firestore";
+import { 
+  addDoc, 
+  collection, 
+  serverTimestamp, 
+  deleteDoc, 
+  doc as firestoreDoc, 
+  setDoc, 
+  getDocs, 
+  getDoc, 
+  query, 
+  orderBy, 
+  collection as firestoreCollection 
+} from "firebase/firestore";
 
 const STORY_DURATION = 3000; // 3 segundos
 
@@ -23,6 +34,12 @@ const StoriesBar = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [stories, setStories] = useState([]);
   const [loadingStories, setLoadingStories] = useState(true);
+  const [viewers, setViewers] = useState([]); // Para guardar los viewers de la historia seleccionada
+  const [loadingViewers, setLoadingViewers] = useState(false);
+
+  // Mover estas líneas arriba para evitar ReferenceError
+  const selectedUser = selectedUserIdx !== null ? stories[selectedUserIdx] : null;
+  const selectedStory = selectedUser ? selectedUser.stories[selectedStoryIdx] : null;
 
   const handleStoryClick = (userIdx) => {
     setSelectedUserIdx(userIdx);
@@ -154,13 +171,13 @@ const StoriesBar = () => {
   const fetchStories = async () => {
     if (!authUser) return;
     setLoadingStories(true);
-    const userDoc = await getDoc(doc(firestore, "users", authUser.uid));
+    const userDoc = await getDoc(firestoreDoc(firestore, "users", authUser.uid));
     const userData = userDoc.data();
     const following = userData?.following || [];
     const usersToFetch = [authUser.uid, ...following];
     const storiesArr = [];
     for (const uid of usersToFetch) {
-      const userDocSnap = await getDoc(doc(firestore, "users", uid));
+      const userDocSnap = await getDoc(firestoreDoc(firestore, "users", uid));
       const userData = userDocSnap.data();
       const username = userData?.username || userData?.displayName || "";
       const profilePic = userData?.profilePicURL || "";
@@ -196,8 +213,78 @@ const StoriesBar = () => {
     }
   }, [isUploading, isUploadOpen, authUser]);
 
-  const selectedUser = selectedUserIdx !== null ? stories[selectedUserIdx] : null;
-  const selectedStory = selectedUser ? selectedUser.stories[selectedStoryIdx] : null;
+  // Registrar visualización de historia
+  useEffect(() => {
+    const markStoryAsViewed = async () => {
+      if (!isOpen || !selectedUser || !selectedStory || !authUser) return;
+      // No registrar si es tu propia historia
+      if (selectedUser.userId === authUser.uid) return;
+      // Validar que todos los valores existen
+      if (!selectedUser.userId || !selectedStory.id || !authUser.uid) {
+        console.error("Algún valor es undefined:", {
+          selectedUserId: selectedUser.userId,
+          selectedStoryId: selectedStory.id,
+          authUserId: authUser.uid
+        });
+        return;
+      }
+      try {
+        await setDoc(
+          firestoreDoc(firestore, "stories", selectedUser.userId, "items", selectedStory.id, "views", authUser.uid),
+          {
+            userId: authUser.uid,
+            username: authUser.username || authUser.displayName || "",
+            profilePicURL: authUser.profilePicURL || "",
+            viewedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+      } catch (e) {
+        // No mostrar error al usuario, es silencioso
+        console.error("Error al marcar historia como vista:", e);
+      }
+    };
+    markStoryAsViewed();
+    // eslint-disable-next-line
+  }, [isOpen, selectedUser, selectedStory, authUser]);
+
+  // Obtener viewers de la historia seleccionada (solo si es tuya)
+  useEffect(() => {
+    const fetchViewers = async () => {
+      setViewers([]);
+      if (!isOpen || !selectedUser || !selectedStory || !authUser) return;
+      if (selectedUser.userId !== authUser.uid) return;
+      setLoadingViewers(true);
+      try {
+        const viewsSnap = await getDocs(
+          firestoreCollection(
+            firestore,
+            "stories",
+            selectedUser.userId,
+            "items",
+            selectedStory.id,
+            "views"
+          )
+        );
+        const viewersArr = [];
+        for (const docSnap of viewsSnap.docs) {
+          const data = docSnap.data();
+          viewersArr.push({
+            userId: data.userId,
+            username: data.username,
+            profilePicURL: data.profilePicURL,
+            viewedAt: data.viewedAt,
+          });
+        }
+        setViewers(viewersArr);
+      } catch (e) {
+        setViewers([]);
+      }
+      setLoadingViewers(false);
+    };
+    fetchViewers();
+    // eslint-disable-next-line
+  }, [isOpen, selectedUser, selectedStory, authUser]);
 
   return (
     <Box
@@ -396,6 +483,28 @@ const StoriesBar = () => {
                     _hover={{ bg: "whiteAlpha.300" }}
                   />
                 </Box>
+                {/* Mostrar viewers si es tu historia */}
+                {selectedUser.isOwn && (
+                  <Box w="full" mt={4}>
+                    <Text color="text" fontWeight="bold" mb={2} fontSize="sm">
+                      Visto por:
+                    </Text>
+                    {loadingViewers ? (
+                      <Text color="gray.400" fontSize="sm">Cargando...</Text>
+                    ) : viewers.length === 0 ? (
+                      <Text color="gray.400" fontSize="sm">Nadie ha visto esta historia aún.</Text>
+                    ) : (
+                      <Flex gap={2} flexWrap="wrap">
+                        {viewers.map((viewer) => (
+                          <Flex key={viewer.userId} alignItems="center" gap={2} mb={1}>
+                            <Avatar src={viewer.profilePicURL || undefined} size="xs" />
+                            <Text color="text" fontSize="sm">{viewer.username}</Text>
+                          </Flex>
+                        ))}
+                      </Flex>
+                    )}
+                  </Box>
+                )}
               </>
             )}
           </ModalBody>
