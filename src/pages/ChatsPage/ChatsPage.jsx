@@ -80,6 +80,10 @@ const ChatsPage = () => {
 
 	const handleSendMessage = async () => {
 		if (!message.trim() || !authUser || !selectedChat) return;
+		if (message.length > 200) {
+			alert("El mensaje no puede tener más de 200 caracteres.");
+			return;
+		}
 		const chatId = getChatId(authUser.uid, selectedChat.uid);
 		await addDoc(collection(firestore, "messages"), {
 			chatId,
@@ -218,7 +222,7 @@ const ChatsPage = () => {
 						<div ref={messagesEndRef} />
 					</Box>
 				</Box>
-				<Flex gap={2}>
+				<Flex gap={2} alignItems="center">
 					<Input
 						placeholder="Escribe un mensaje..."
 						value={message}
@@ -227,6 +231,7 @@ const ChatsPage = () => {
 						color="text"
 						borderColor="border"
 						onKeyDown={e => { if (e.key === "Enter") handleSendMessage(); }}
+						maxLength={200}
 					/>
 					<IconButton
 						aria-label="Enviar"
@@ -234,6 +239,9 @@ const ChatsPage = () => {
 						colorScheme="blue"
 						onClick={handleSendMessage}
 					/>
+					<Text fontSize="xs" color={message.length > 200 * 0.8 ? "red.400" : "gray.400"} minW={"60px"} textAlign="right">
+						{message.length}/200
+					</Text>
 				</Flex>
 			</Flex>
 		</Flex>
