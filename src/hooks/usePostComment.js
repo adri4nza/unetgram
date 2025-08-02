@@ -4,6 +4,8 @@ import useAuthStore from "../store/authStore";
 import { arrayUnion, doc, updateDoc } from "firebase/firestore";
 import { firestore } from "../firebase/firebase";
 import usePostStore from "../store/postStore";
+import { createMentionNotification } from "../utils/notificationService";
+import { collection, getDocs, query, where } from "firebase/firestore";
 
 const usePostComment = () => {
 	const [isCommenting, setIsCommenting] = useState(false);
@@ -26,6 +28,26 @@ const usePostComment = () => {
 				comments: arrayUnion(newComment),
 			});
 			addComment(postId, newComment);
+
+			// --- NOTIFICACIONES DE MENCIONES ---
+			const mentionedUsernames = Array.from(new Set((comment.match(/@([a-zA-Z0-9_]+)/g) || []).map(m => m.slice(1))));
+			if (mentionedUsernames.length > 0) {
+				const q = query(collection(firestore, "users"), where("username", "in", mentionedUsernames));
+				const querySnapshot = await getDocs(q);
+				for (const docSnap of querySnapshot.docs) {
+					const user = docSnap.data();
+					if (user.uid !== authUser.uid) {
+						await createMentionNotification({
+							toUid: user.uid,
+							fromUid: authUser.uid,
+							postId,
+							commentId: undefined,
+							text: comment,
+						});
+					}
+				}
+			}
+			// --- FIN NOTIFICACIONES ---
 		} catch (error) {
 			showToast("Error", error.message, "error");
 		} finally {
