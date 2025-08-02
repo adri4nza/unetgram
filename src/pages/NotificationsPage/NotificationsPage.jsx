@@ -6,11 +6,12 @@ import { useState } from "react";
 import useNotifications from "../../hooks/useNotifications";
 import ProfilePost from "../../components/Profile/ProfilePost";
 import useGetPostWithUser from "../../hooks/useGetPostWithUser";
+import { Spinner as Loader } from "@chakra-ui/react";
 
 const NotificationsPage = () => {
   const { notifications, isLoading } = useNotifications();
   const [selectedPostId, setSelectedPostId] = useState(null);
-  const { post, userProfile } = useGetPostWithUser(selectedPostId);
+  const { post, userProfile, isLoading: isPostLoading } = useGetPostWithUser(selectedPostId);
   const handleNotificationClick = (n) => {
     if (n.postId) {
       setSelectedPostId(n.postId);
@@ -37,6 +38,13 @@ const NotificationsPage = () => {
                     </Link>{" "}
                     te mencionó en un post.
                   </Text>
+                ) : n.type === "comment" ? (
+                  <Text fontSize="sm">
+                    <Link to={`/${n.fromUsername}`} onClick={e => e.stopPropagation()} style={{ fontWeight: 600 }}>
+                      @{n.fromUsername}
+                    </Link>{" "}
+                    te comentó: <span style={{ color: '#aaa' }}>&quot;{n.text}&quot;</span>
+                  </Text>
                 ) : (
                   <Text fontSize="sm">{n.text || "Notificación"}</Text>
                 )}
@@ -49,7 +57,12 @@ const NotificationsPage = () => {
         )}
       </VStack>
       {/* Modal de post */}
-      {selectedPostId && post && userProfile && (
+      {selectedPostId && isPostLoading && (
+        <Box position="fixed" top={0} left={0} w="100vw" h="100vh" display="flex" alignItems="center" justifyContent="center" zIndex={2000} bg="blackAlpha.600">
+          <Loader size="xl" color="primary.500" thickness="4px" />
+        </Box>
+      )}
+      {selectedPostId && !isPostLoading && post && userProfile && (
         <ProfilePost post={{ ...post, userProfile }} isOpen={true} onClose={handleCloseModal} />
       )}
       {/* Puedes agregar un loader si isPostLoading */}

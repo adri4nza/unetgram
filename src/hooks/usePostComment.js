@@ -1,11 +1,10 @@
 import { useState } from "react";
 import useShowToast from "./useShowToast";
 import useAuthStore from "../store/authStore";
-import { arrayUnion, doc, updateDoc } from "firebase/firestore";
+import { arrayUnion, doc, updateDoc, collection, getDocs, query, where, getDoc } from "firebase/firestore";
 import { firestore } from "../firebase/firebase";
 import usePostStore from "../store/postStore";
-import { createMentionNotification } from "../utils/notificationService";
-import { collection, getDocs, query, where } from "firebase/firestore";
+import { createMentionNotification, createCommentNotification } from "../utils/notificationService";
 
 const usePostComment = () => {
 	const [isCommenting, setIsCommenting] = useState(false);
@@ -28,6 +27,23 @@ const usePostComment = () => {
 				comments: arrayUnion(newComment),
 			});
 			addComment(postId, newComment);
+
+			// --- NOTIFICACION AL DUEÑO DEL POST ---
+			const postSnap = await getDoc(doc(firestore, "posts", postId));
+			if (postSnap.exists()) {
+				const postData = postSnap.data();
+				if (postData.createdBy !== authUser.uid) {
+					await createCommentNotification({
+						toUid: postData.createdBy,
+						fromUid: authUser.uid,
+						fromUsername: authUser.username,
+						postId,
+						commentId: undefined,
+						text: comment,
+					});
+				}
+			}
+			// --- FIN NOTIFICACION AL DUEÑO DEL POST ---
 
 			// --- NOTIFICACIONES DE MENCIONES ---
 			const mentionedUsernames = Array.from(new Set((comment.match(/@([a-zA-Z0-9_]+)/g) || []).map(m => m.slice(1))));

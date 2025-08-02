@@ -31,7 +31,7 @@ import Caption from "../Comment/Caption";
 
 const ProfilePost = ({ post, isOpen: isOpenProp, onClose: onCloseProp }) => {
 	const { isOpen, onOpen, onClose } = useDisclosure();
-	const userProfile = useUserProfileStore((state) => state.userProfile);
+	const userProfile = post.userProfile || useUserProfileStore((state) => state.userProfile);
 	const authUser = useAuthStore((state) => state.user);
 	const showToast = useShowToast();
 	const [isDeleting, setIsDeleting] = useState(false);
