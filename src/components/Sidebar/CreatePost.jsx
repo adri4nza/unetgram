@@ -15,8 +15,9 @@ import {
 	Textarea,
 	Tooltip,
 	useDisclosure,
+	useColorMode
 } from "@chakra-ui/react";
-import { CreatePostLogo } from "../../assets/constants";
+import { HiOutlinePlusCircle, HiPlusCircle } from "react-icons/hi2";
 import { BsFillImageFill } from "react-icons/bs";
 import { useRef, useState } from "react";
 import usePreviewImg from "../../hooks/usePreviewImg";
@@ -31,6 +32,8 @@ import { getDownloadURL, ref, uploadString } from "firebase/storage";
 
 const CreatePost = ({ active }) => {
 	const { isOpen, onOpen, onClose } = useDisclosure();
+	const { colorMode } = useColorMode();
+	const iconColor = colorMode === "light" ? "#000" : "#fff";
 	const [caption, setCaption] = useState("");
 	const imageRef = useRef(null);
 	const { handleImageChange, selectedFile, setSelectedFile } = usePreviewImg();
@@ -69,7 +72,11 @@ const CreatePost = ({ active }) => {
 					bg={active ? "whiteAlpha.300" : "transparent"}
 					onClick={onOpen}
 				>
-					<CreatePostLogo color={active ? "#3182ce" : undefined} />
+					{active ? (
+						<HiPlusCircle size={25} color={iconColor} />
+					) : (
+						<HiOutlinePlusCircle size={25} color={iconColor} />
+					)}
 					<Box display={{ base: "none", md: "block" }}>Publicar</Box>
 				</Flex>
 			</Tooltip>

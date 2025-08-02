@@ -1,8 +1,10 @@
-import { Box, Link, Tooltip } from "@chakra-ui/react";
+import { Box, Link, Tooltip, useColorMode } from "@chakra-ui/react";
 import { AiOutlineHome, AiFillHome } from "react-icons/ai";
 import { Link as RouterLink } from "react-router-dom";
 
 const Home = ({ active }) => {
+	const { colorMode } = useColorMode();
+	const iconColor = colorMode === "light" ? "#000" : "#fff";
 	return (
 		<Tooltip
 			hasArrow
@@ -25,9 +27,9 @@ const Home = ({ active }) => {
 				justifyContent={{ base: "center", md: "flex-start" }}
 			>
 				{active ? (
-					<AiFillHome size={25} color="white" />
+					<AiFillHome size={25} color={iconColor} />
 				) : (
-					<AiOutlineHome size={25} color="white" />
+					<AiOutlineHome size={25} color={iconColor} />
 				)}
 				<Box display={{ base: "none", md: "block" }}>Inicio</Box>
 			</Link>

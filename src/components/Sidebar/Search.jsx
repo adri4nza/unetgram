@@ -13,16 +13,19 @@ import {
 	ModalOverlay,
 	Tooltip,
 	useDisclosure,
+	useColorMode
 } from "@chakra-ui/react";
-import { SearchLogo } from "../../assets/constants";
+import { HiOutlineMagnifyingGlass, HiMagnifyingGlass } from "react-icons/hi2";
 import useSearchUser from "../../hooks/useSearchUser";
 import { useRef } from "react";
 import SuggestedUser from "../SuggestedUsers/SuggestedUser";
 
 const Search = ({ active }) => {
 	const { isOpen, onOpen, onClose } = useDisclosure();
+	const { colorMode } = useColorMode();
 	const searchRef = useRef(null);
 	const { user, isLoading, getUserProfile, setUser } = useSearchUser();
+	const iconColor = colorMode === "light" ? "#000" : "#fff";
 
 	const handleSearchUser = (e) => {
 		e.preventDefault();
@@ -50,7 +53,11 @@ const Search = ({ active }) => {
 					bg={active ? "whiteAlpha.300" : "transparent"}
 					onClick={onOpen}
 				>
-					<SearchLogo color={active ? "#3182ce" : undefined} />
+					{active ? (
+						<HiMagnifyingGlass size={25} color={iconColor} />
+					) : (
+						<HiOutlineMagnifyingGlass size={25} color={iconColor} />
+					)}
 					<Box display={{ base: "none", md: "block" }}>Buscar</Box>
 				</Flex>
 			</Tooltip>

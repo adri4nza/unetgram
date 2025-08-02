@@ -1,6 +1,7 @@
-import { Box, Button, Flex, Link, Tooltip } from "@chakra-ui/react";
+import { Box, Button, Flex, Link, Tooltip, useColorMode } from "@chakra-ui/react";
 import { Link as RouterLink, useLocation } from "react-router-dom";
 import { InstagramLogo, InstagramMobileLogo } from "../../assets/constants";
+import { FaMoon, FaSun } from "react-icons/fa";
 
 import { BiLogOut } from "react-icons/bi";
 import useLogout from "../../hooks/useLogout";
@@ -9,6 +10,7 @@ import SidebarItems from "./SidebarItems";
 const Sidebar = () => {
 	const { handleLogout, isLoggingOut } = useLogout();
 	const { pathname } = useLocation();
+	const { colorMode, toggleColorMode } = useColorMode();
 	return (
 		<Box
 			height={"100vh"}
@@ -40,6 +42,29 @@ const Sidebar = () => {
 				</Link>
 				<Flex direction={"column"} gap={5} cursor={"pointer"}>
 					<SidebarItems currentPath={pathname} />
+				</Flex>
+
+				{/* THEME TOGGLE */}
+				<Flex
+					alignItems={"center"}
+					gap={4}
+					_hover={{ bg: "whiteAlpha.400" }}
+					borderRadius={6}
+					p={2}
+					w={{ base: 10, md: "full" }}
+					mt={2}
+					justifyContent={{ base: "center", md: "flex-start" }}
+					cursor="pointer"
+					onClick={toggleColorMode}
+				>
+					{colorMode === "light" ? (
+						<FaMoon size={22} color="#333" />
+					) : (
+						<FaSun size={22} color="#FFF" />
+					)}
+					<Box display={{ base: "none", md: "block" }}>
+						{colorMode === "light" ? "Modo Oscuro" : "Modo Claro"}
+					</Box>
 				</Flex>
 
 				{/* LOGOUT */}

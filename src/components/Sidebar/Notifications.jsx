@@ -1,7 +1,9 @@
-import { Box, Flex, Tooltip } from "@chakra-ui/react";
-import { NotificationsLogo } from "../../assets/constants";
+import { Box, Flex, Tooltip, useColorMode } from "@chakra-ui/react";
+import { HiOutlineBell, HiBell } from "react-icons/hi2";
 
 const Notifications = ({ active }) => {
+	const { colorMode } = useColorMode();
+	const iconColor = colorMode === "light" ? "#000" : "#fff";
 	return (
 		<Tooltip
 			hasArrow
@@ -21,7 +23,11 @@ const Notifications = ({ active }) => {
 				justifyContent={{ base: "center", md: "flex-start" }}
 				bg={active ? "whiteAlpha.300" : "transparent"}
 			>
-				<NotificationsLogo color={active ? "#3182ce" : undefined} />
+				{active ? (
+					<HiBell size={25} color={iconColor} />
+				) : (
+					<HiOutlineBell size={25} color={iconColor} />
+				)}
 				<Box display={{ base: "none", md: "block" }}>Notificaciones</Box>
 			</Flex>
 		</Tooltip>

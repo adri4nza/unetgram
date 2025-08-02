@@ -13,11 +13,11 @@ initEmailService();
 const styles = {
 	global: (props) => ({
 		body: {
-			bg: mode("gray.100", "#000")(props),
-			color: mode("gray.800", "whiteAlpha.900")(props),
+			bg: `var(--chakra-colors-bg)`,
+			color: `var(--chakra-colors-text)`,
 		},
 	}),
-};
+};	
 
 const config = {
 	initialColorMode: "dark",
@@ -25,7 +25,10 @@ const config = {
 };
 
 // 3. extend the theme
-const theme = extendTheme({ config, styles });
+const theme = extendTheme({
+	config,
+	styles,
+});
 
 ReactDOM.createRoot(document.getElementById("root")).render(
 	<React.StrictMode>
