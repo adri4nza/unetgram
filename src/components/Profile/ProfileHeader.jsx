@@ -49,7 +49,7 @@ const ProfileHeader = ({ userProfile, onFollowersClick, onFollowingClick }) => {
 								onClick={handleFollowUser}
 								isLoading={isUpdating}
 							>
-								{isFollowing ? "Unfollow" : "Follow"}
+								{isFollowing ? "Dejar de seguir" : "Seguir"}
 							</Button>
 						</Flex>
 					)}
