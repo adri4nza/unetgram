@@ -2,6 +2,7 @@ import { Avatar, Flex, Text } from "@chakra-ui/react";
 import { Link } from "react-router-dom";
 import { timeAgo } from "../../utils/timeAgo";
 import useUserProfileStore from "../../store/userProfileStore";
+import { renderTextWithMentions } from "../Common/RenderWithMentions";
 
 const Caption = ({ post }) => {
 	const userProfile = useUserProfileStore((state) => state.userProfile);
@@ -18,7 +19,7 @@ const Caption = ({ post }) => {
 							{userProfile.username}
 						</Text>
 					</Link>
-					<Text fontSize={14}>{post.caption}</Text>
+					<Text fontSize={14}>{renderTextWithMentions(post.caption)}</Text>
 				</Flex>
 				<Text fontSize={12} color={"gray"}>
 					{timeAgo(post.createdAt)}
