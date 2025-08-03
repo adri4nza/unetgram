@@ -7,6 +7,10 @@ import { renderTextWithMentions } from "../Common/RenderWithMentions";
 const Comment = ({ comment }) => {
 	const { userProfile, isLoading } = useGetUserProfileById(comment.createdBy);
 
+	// Corregir el timestamp para Firestore
+	const ts = comment.createdAt;
+	const timestamp = ts?.toMillis ? ts.toMillis() : ts;
+
 	if (isLoading) return <CommentSkeleton />;
 	return (
 		<Flex gap={4}>
@@ -23,7 +27,7 @@ const Comment = ({ comment }) => {
 					<Text fontSize={14}>{renderTextWithMentions(comment.comment)}</Text>
 				</Flex>
 				<Text fontSize={12} color={"gray"}>
-					{timeAgo(comment.createdAt)}
+					{timeAgo(timestamp)}
 				</Text>
 			</Flex>
 		</Flex>

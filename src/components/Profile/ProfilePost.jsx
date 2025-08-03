@@ -28,6 +28,7 @@ import { firestore, storage } from "../../firebase/firebase";
 import { arrayRemove, deleteDoc, doc, updateDoc } from "firebase/firestore";
 import usePostStore from "../../store/postStore";
 import Caption from "../Comment/Caption";
+import useComments from "../../hooks/useComments";
 
 const ProfilePost = ({ post, isOpen: isOpenProp, onClose: onCloseProp }) => {
 	const { isOpen, onOpen, onClose } = useDisclosure();
@@ -37,6 +38,7 @@ const ProfilePost = ({ post, isOpen: isOpenProp, onClose: onCloseProp }) => {
 	const [isDeleting, setIsDeleting] = useState(false);
 	const deletePost = usePostStore((state) => state.deletePost);
 	const decrementPostsCount = useUserProfileStore((state) => state.deletePost);
+	const { comments, loading, addComment, isAdding, error } = useComments(post.id);
 
 	const handleDeletePost = async () => {
 		if (!window.confirm("Are you sure you want to delete this post?")) return;
@@ -159,7 +161,7 @@ const ProfilePost = ({ post, isOpen: isOpenProp, onClose: onCloseProp }) => {
 									{/* CAPTION */}
 									{post.caption && <Caption post={post} />}
 									{/* COMMENTS */}
-									<CommentList comments={post.comments} />
+									<CommentList comments={comments} />
 								</VStack>
 								<Divider my={4} bg={"gray.8000"} />
 

@@ -7,34 +7,36 @@ import {
 	ModalContent,
 	ModalHeader,
 	ModalOverlay,
+	Text,
 } from "@chakra-ui/react";
 import CommentList from "../Comment/CommentList";
-import usePostComment from "../../hooks/usePostComment";
+import useComments from "../../hooks/useComments";
 import { useEffect, useRef, useState } from "react";
 import MentionInput from "../Common/MentionInput";
 
 const CommentsModal = ({ isOpen, onClose, post }) => {
-	const { handlePostComment, isCommenting } = usePostComment();
+	const { comments, loading, addComment, isAdding, error } = useComments(post.id);
 	const commentRef = useRef(null);
 	const commentsContainerRef = useRef(null);
 	const [comment, setComment] = useState("");
 	const handleSubmitComment = async (e) => {
 		// do not refresh the page, prevent it
 		e.preventDefault();
-		await handlePostComment(post.id, comment);
+		await addComment(comment);
 		setComment("");
 	};
 
 	useEffect(() => {
 		const scrollToBottom = () => {
-			commentsContainerRef.current.scrollTop = commentsContainerRef.current.scrollHeight;
+			if (commentsContainerRef.current)
+				commentsContainerRef.current.scrollTop = commentsContainerRef.current.scrollHeight;
 		};
 		if (isOpen) {
 			setTimeout(() => {
 				scrollToBottom();
 			}, 100);
 		}
-	}, [isOpen, post.comments.length]);
+	}, [isOpen, comments.length]);
 
 	return (
 		<Modal isOpen={isOpen} onClose={onClose} motionPreset='slideInLeft'>
@@ -51,7 +53,7 @@ const CommentsModal = ({ isOpen, onClose, post }) => {
 						overflowY={"auto"}
 						ref={commentsContainerRef}
 					>
-						<CommentList comments={post.comments} />
+						<CommentList comments={comments} />
 					</Flex>
 					<form onSubmit={handleSubmitComment} style={{ marginTop: "2rem" }}>
 						<MentionInput
@@ -61,11 +63,12 @@ const CommentsModal = ({ isOpen, onClose, post }) => {
 							inputProps={{ size: "sm", bg: "card", color: "text", borderColor: "border" }}
 						/>
 						<Flex w={"full"} justifyContent={"flex-end"}>
-							<Button type='submit' ml={"auto"} size={"sm"} my={4} isLoading={isCommenting}>
+							<Button type='submit' ml={"auto"} size={"sm"} my={4} isLoading={isAdding}>
 								Publicar
 							</Button>
 						</Flex>
 					</form>
+					{error && <Text color="red.400" fontSize="sm">{error}</Text>}
 				</ModalBody>
 			</ModalContent>
 		</Modal>

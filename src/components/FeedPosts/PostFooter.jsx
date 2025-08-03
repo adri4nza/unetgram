@@ -2,7 +2,7 @@ import { Box, Button, Flex, InputGroup, InputRightElement, Text, useDisclosure, 
 import { useRef, useState } from "react";
 import { AiOutlineHeart, AiFillHeart } from "react-icons/ai";
 import { FaRegComment } from "react-icons/fa";
-import usePostComment from "../../hooks/usePostComment";
+import useComments from "../../hooks/useComments";
 import useAuthStore from "../../store/authStore";
 import useLikePost from "../../hooks/useLikePost";
 import { timeAgo } from "../../utils/timeAgo";
@@ -12,7 +12,7 @@ import { List, ListItem, Box as ChakraBox } from "@chakra-ui/react";
 import MentionInput from "../Common/MentionInput";
 
 const PostFooter = ({ post, isProfilePage, creatorProfile }) => {
-	const { isCommenting, handlePostComment } = usePostComment();
+	const { comments, loading, addComment, isAdding, error } = useComments(post.id);
 	const [comment, setComment] = useState("");
 	const authUser = useAuthStore((state) => state.user);
 	const commentRef = useRef(null);
@@ -27,7 +27,7 @@ const PostFooter = ({ post, isProfilePage, creatorProfile }) => {
 	const [mentionStart, setMentionStart] = useState(null);
 
 	const handleSubmitComment = async () => {
-		await handlePostComment(post.id, comment);
+		await addComment(comment);
 		setComment("");
 	};
 
@@ -124,7 +124,7 @@ const PostFooter = ({ post, isProfilePage, creatorProfile }) => {
 								_hover={{ color: "white" }}
 								bg={"transparent"}
 								onClick={handleSubmitComment}
-								isLoading={isCommenting}
+								isLoading={isAdding}
 							>
 								Publicar
 							</Button>

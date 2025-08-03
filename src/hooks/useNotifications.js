@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { collection, getDocs, orderBy, query } from "firebase/firestore";
+import { collection, orderBy, query, onSnapshot } from "firebase/firestore";
 import { firestore } from "../firebase/firebase";
 import useAuthStore from "../store/authStore";
 
@@ -10,22 +10,22 @@ const useNotifications = () => {
 
   useEffect(() => {
     if (!authUser) return;
-    const fetchNotifications = async () => {
-      setIsLoading(true);
-      try {
-        const q = query(
-          collection(firestore, `users/${authUser.uid}/notifications`),
-          orderBy("createdAt", "desc")
+    setIsLoading(true);
+    const q = query(
+      collection(firestore, `users/${authUser.uid}/notifications`),
+      orderBy("createdAt", "desc")
+    );
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        setNotifications(
+          snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
         );
-        const querySnapshot = await getDocs(q);
-        setNotifications(querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-      } catch (error) {
-        setNotifications([]);
-      } finally {
         setIsLoading(false);
-      }
-    };
-    fetchNotifications();
+      },
+      () => setIsLoading(false)
+    );
+    return () => unsubscribe();
   }, [authUser]);
 
   return { notifications, isLoading };
