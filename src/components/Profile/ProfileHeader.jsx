@@ -3,6 +3,7 @@ import useUserProfileStore from "../../store/userProfileStore";
 import useAuthStore from "../../store/authStore";
 import EditProfile from "./EditProfile";
 import useFollowUser from "../../hooks/useFollowUser";
+import FollowButton from "../Common/FollowButton";
 
 const ProfileHeader = ({ userProfile, onFollowersClick, onFollowingClick }) => {
 	const authUser = useAuthStore((state) => state.user);
@@ -41,16 +42,18 @@ const ProfileHeader = ({ userProfile, onFollowersClick, onFollowingClick }) => {
 					)}
 					{visitingAnotherProfileAndAuth && (
 						<Flex gap={4} alignItems={"center"} justifyContent={"center"}>
-							<Button
-								bg={"blue.500"}
-								color={"white"}
-								_hover={{ bg: "blue.600" }}
-								size={{ base: "xs", md: "sm" }}
-								onClick={handleFollowUser}
+							<FollowButton
+								targetUser={{ uid: userProfile.uid, username: userProfile.username }}
+								isFollowing={isFollowing}
+								onFollow={handleFollowUser}
+								onUnfollow={handleFollowUser}
 								isLoading={isUpdating}
-							>
-								{isFollowing ? "Dejar de seguir" : "Seguir"}
-							</Button>
+								// Estilo azul para el botón en el perfil
+								style={{
+									backgroundColor: isFollowing ? "transparent" : "#3182ce",
+									color: isFollowing ? "#3182ce" : "white",
+								}}
+							/>
 						</Flex>
 					)}
 				</Flex>

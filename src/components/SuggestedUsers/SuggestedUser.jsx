@@ -1,4 +1,5 @@
-import { Avatar, Box, Button, Flex, VStack } from "@chakra-ui/react";
+import { Avatar, Box, Flex, VStack } from "@chakra-ui/react";
+import FollowButton from "../Common/FollowButton";
 import useFollowUser from "../../hooks/useFollowUser";
 import useAuthStore from "../../store/authStore";
 import { Link } from "react-router-dom";
@@ -25,20 +26,13 @@ const SuggestedUser = ({ user }) => {
 				</VStack>
 			</Flex>
 			{authUser.uid !== user.uid && (
-				<Button
-					fontSize={13}
-					bg={"transparent"}
-					p={0}
-					h={"max-content"}
-					fontWeight={"medium"}
-					color={"follow_unfollow"}
-					cursor={"pointer"}
-					_hover={{ color: "follow_unfollow_hover" }}
-					onClick={handleFollowUser}
+				<FollowButton
+					targetUser={{ uid: user.uid, username: user.username }}
+					isFollowing={isFollowing}
+					onFollow={handleFollowUser}
+					onUnfollow={handleFollowUser}
 					isLoading={isUpdating}
-				>
-					{isFollowing ? "Dejar de seguir" : "Seguir"}
-				</Button>
+				/>
 			)}
 		</Flex>
 	);

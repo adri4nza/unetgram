@@ -1,5 +1,6 @@
-import { Avatar, Box, Button, Flex, Skeleton, SkeletonCircle } from "@chakra-ui/react";
+import { Avatar, Box, Flex, Skeleton, SkeletonCircle } from "@chakra-ui/react";
 import { Link } from "react-router-dom";
+import FollowButton from "../Common/FollowButton";
 import useFollowUser from "../../hooks/useFollowUser";
 import { timeAgo } from "../../utils/timeAgo";
 
@@ -28,21 +29,13 @@ const PostHeader = ({ post, creatorProfile }) => {
 				</Flex>
 			</Flex>
 			<Box cursor={"pointer"}>
-				<Button
-					size={"xs"}
-					bg={"transparent"}
-					fontSize={12}
-					color={"follow_unfollow"}
-					fontWeight={"bold"}
-					_hover={{
-						color: "follow_unfollow_hover",
-					}}
-					transition={"0.2s ease-in-out"}
-					onClick={handleFollowUser}
+				<FollowButton
+					targetUser={creatorProfile ? { uid: creatorProfile.uid, username: creatorProfile.username } : { uid: post.createdBy, username: "" }}
+					isFollowing={isFollowing}
+					onFollow={handleFollowUser}
+					onUnfollow={handleFollowUser}
 					isLoading={isUpdating}
-				>
-					{isFollowing ? "Dejar de seguir" : "Seguir"}
-				</Button>
+				/>
 			</Box>
 		</Flex>
 	);

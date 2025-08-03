@@ -3,6 +3,7 @@ import { collection, query, orderBy, onSnapshot, addDoc, serverTimestamp, getDoc
 import { firestore } from "../firebase/firebase";
 import useAuthStore from "../store/authStore";
 import useShowToast from "./useShowToast";
+import { createCommentNotification, createMentionNotification } from "../utils/notificationService";
 
 const useComments = (postId) => {
   const [comments, setComments] = useState([]);
@@ -51,21 +52,18 @@ const useComments = (postId) => {
         });
 
         // 2. Notificar al autor del post si no es el mismo que comenta
-        // Obtener el autor del post de forma eficiente
         const postDocRef = doc(firestore, "posts", postId);
         const postDocSnap = await getDoc(postDocRef);
         let postAuthorUid = null;
         if (postDocSnap.exists()) {
           postAuthorUid = postDocSnap.data().createdBy;
         }
-        // Si el autor existe y no es el mismo que comenta, notificar
         if (postAuthorUid && postAuthorUid !== authUser.uid) {
-          await addDoc(collection(firestore, "users", postAuthorUid, "notifications"), {
-            type: "comment",
+          await createCommentNotification({
+            toUid: postAuthorUid,
             fromUid: authUser.uid,
             fromUsername: authUser.username,
             postId,
-            createdAt: serverTimestamp(),
             text,
           });
         }
@@ -82,12 +80,11 @@ const useComments = (postId) => {
           // 5. Crear notificación para cada usuario mencionado (evitar notificar al propio autor)
           for (const user of mentionedUsers) {
             if (user.uid === authUser.uid) continue;
-            await addDoc(collection(firestore, "users", user.uid, "notifications"), {
-              type: "mention",
+            await createMentionNotification({
+              toUid: user.uid,
               fromUid: authUser.uid,
               fromUsername: authUser.username,
               postId,
-              createdAt: serverTimestamp(),
               text,
             });
           }
