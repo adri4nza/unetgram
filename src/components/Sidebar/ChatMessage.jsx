@@ -10,12 +10,13 @@ const ChatMessage = ({ message, isOwn }) => {
     >
       <Box
         bg={isOwn ? "primary" : "bg"}
-        color={isOwn ? "#fff" : "text"}
+        color={isOwn ? "chatmessage_own_text" : "text"}
         px={3}
         py={2}
         borderRadius={8}
         maxW="60%"
         wordBreak="break-word"
+        boxShadow={isOwn ? "chatmessage_own_shadow" : "chatmessage_shadow"}
       >
         {message.imageUrl ? (
           <img src={message.imageUrl} alt="imagen" style={{ maxWidth: "200px", borderRadius: 8 }} />

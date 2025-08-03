@@ -14,7 +14,7 @@ import {
 	ModalOverlay,
 	Tooltip,
 	useDisclosure,
-	useColorMode
+	useToken
 } from "@chakra-ui/react";
 import { HiOutlinePlusCircle, HiPlusCircle } from "react-icons/hi2";
 import { BsFillImageFill } from "react-icons/bs";
@@ -32,8 +32,7 @@ import MentionInput from "../Common/MentionInput";
 
 const CreatePost = ({ active }) => {
 	const { isOpen, onOpen, onClose } = useDisclosure();
-	const { colorMode } = useColorMode();
-	const iconColor = colorMode === "light" ? "#000" : "#fff";
+	const [iconColor] = useToken("colors", ["sidebar_icon"]);
 	const [caption, setCaption] = useState("");
 	const imageRef = useRef(null);
 	const { handleImageChange, selectedFile, setSelectedFile } = usePreviewImg();

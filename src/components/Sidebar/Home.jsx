@@ -1,10 +1,9 @@
-import { Box, Link, Tooltip, useColorMode } from "@chakra-ui/react";
+import { Box, Link, Tooltip, useToken } from "@chakra-ui/react";
 import { AiOutlineHome, AiFillHome } from "react-icons/ai";
 import { Link as RouterLink } from "react-router-dom";
 
 const Home = ({ active }) => {
-	const { colorMode } = useColorMode();
-	const iconColor = colorMode === "light" ? "#000" : "#fff";
+	const [iconColor] = useToken("colors", ["sidebar_icon"]);
 	return (
 		<Tooltip
 			hasArrow

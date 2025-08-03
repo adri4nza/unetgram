@@ -1,17 +1,21 @@
-import { Box, Flex, Image, Text, VStack } from "@chakra-ui/react";
+import { Box, Flex, Image, Text, VStack, useColorMode } from "@chakra-ui/react";
 import { useState } from "react";
 import Login from "./Login";
 import Signup from "./Signup";
 import GoogleAuth from "./GoogleAuth";
+import unegramLogoLight from "../../../public/UNEGRAM-07.png";
+import unegramLogoDark from "../../../public/UNEGRAM-08.png";
 
 const AuthForm = () => {
 	const [isLogin, setIsLogin] = useState(true);
+	const { colorMode } = useColorMode();
+	const logoSrc = colorMode === "light" ? unegramLogoLight : unegramLogoDark;
 
 	return (
 		<>
 			<Box border={"1px solid gray"} borderRadius={4} padding={5}>
 				<VStack spacing={4}>
-					<Image src='/logo.png' h={24} cursor={"pointer"} alt='Instagram' />
+					<Image src={logoSrc} h={24} cursor={"pointer"} alt='Instagram' />
 
 					{isLogin ? <Login /> : <Signup />}
 

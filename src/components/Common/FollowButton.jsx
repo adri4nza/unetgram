@@ -41,9 +41,9 @@ const FollowButton = ({ targetUser, isFollowing, onFollow, onUnfollow, isLoading
   return (
     <Button
       size="xs"
-      bg={isFollowing ? "transparent" : "blue.500"}
-      color={isFollowing ? "follow_unfollow" : "white"}
-      _hover={isFollowing ? { color: "follow_unfollow_hover" } : { bg: "blue.600" }}
+      bg={isFollowing ? "transparent" : "transparent"}
+      color="follow_unfollow"
+      _hover="follow_unfollow_hover"
       fontWeight="bold"
       isLoading={isLoading || loading}
       onClick={handleClick}

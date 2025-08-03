@@ -44,6 +44,7 @@ const ChatsPage = () => {
 				pl={2}
 				borderRadius={8}
 				transition="all 0.3s"
+				boxShadow="chatlist_shadow"
 			>
 				<VStack align="stretch" spacing={2}>
 					{followedUsers.length === 0 ? (
@@ -71,6 +72,7 @@ const ChatsPage = () => {
 				borderColor="border"
 				display={{ base: showChat ? "flex" : "none", md: "flex" }}
 				transition="all 0.3s"
+				boxShadow="chatwindow_shadow"
 			>
 				<ChatWindow
 					authUser={authUser}

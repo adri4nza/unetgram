@@ -30,38 +30,20 @@ const theme = extendTheme({
 	styles,
 	semanticTokens: {
 		colors: {
-			bg: {
-				default: "#fafafa",
-				_dark: "#111",
-			},
-			text: {
-				default: "#222",
-				_dark: "#fff",
-			},
-			border: {
-				default: "#dbdbdb",
-				_dark: "#262626",
-			},
-			card: {
-				default: "#fff",
-				_dark: "#181818",
-			},
-			primary: {
-				default: "#0095f6",
-				_dark: "#0095f6",
-			},
-			hover: {
-				default: "#e8f0fe",
-				_dark: "#4D4D4D",
-			},
-			follow_unfollow: {
-				default: "#0095f6",
-				_dark: "#0095f6",
-			},
-			follow_unfollow_hover: {
-				default: "#4D4D4D",
-				_dark: "#e8f0fe",	
-			},
+			bg: { default: "var(--color-bg)" },
+			text: { default: "var(--color-text)" },
+			border: { default: "var(--color-border)" },
+			card: { default: "var(--color-card)" },
+			primary: { default: "var(--color-primary)" },
+			hover: { default: "var(--color-hover)" },
+			follow_unfollow: { default: "var(--color-follow-unfollow)" },
+			follow_unfollow_hover: { default: "var(--color-follow-unfollow-hover)" },
+            chatlist_shadow: { default: "var(--color-chatlist-shadow)" },
+            chatwindow_shadow: { default: "var(--color-chatwindow-shadow)" },
+            chatmessage_own_text: { default: "var(--color-chatmessage-own-text)" },
+            chatmessage_own_shadow: { default: "var(--color-chatmessage-own-shadow)" },
+            chatmessage_shadow: { default: "var(--color-chatmessage-shadow)" },
+            sidebar_icon: { default: "var(--color-sidebar-icon)" },
 		},
 	},
 });

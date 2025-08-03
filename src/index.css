@@ -1,3 +1,37 @@
+:root {
+  --color-bg: #ffffff;
+  --color-text: #222;
+  --color-border: #dbdbdb;
+  --color-card: #f4f4f4;
+  --color-primary: #0095f6;
+  --color-hover: #e8f0fe;
+  --color-follow-unfollow: #0095f6;
+  --color-follow-unfollow-hover: #4D4D4D;
+  --color-chatlist-shadow: 0 2px 8px 0 rgba(0,0,0,0.04);
+  --color-chatwindow-shadow: 0 2px 16px 0 rgba(0,0,0,0.08);
+  --color-chatmessage-own-text: #fff;
+  --color-chatmessage-own-shadow: 0 1px 4px 0 rgba(0,149,246,0.10);
+  --color-chatmessage-shadow: 0 1px 4px 0 rgba(0,0,0,0.04);
+  --color-sidebar-icon: #153D86	;
+}
+
+[data-theme='dark'] {
+  --color-bg: #0a1831;
+  --color-text: #fff;
+  --color-border: #262626;
+  --color-card: #071021;
+  --color-primary: #0095f6;
+  --color-hover: #4D4D4D;
+  --color-follow-unfollow: #ffffff;
+  --color-follow-unfollow-hover: #e8f0fe;
+  --color-chatlist-shadow: 0 2px 8px 0 rgba(10,24,49,0.18);
+  --color-chatwindow-shadow: 0 2px 16px 0 rgba(10,24,49,0.24);
+  --color-chatmessage-own-text: #fff;
+  --color-chatmessage-own-shadow: 0 1px 4px 0 rgba(0,149,246,0.18);
+  --color-chatmessage-shadow: 0 1px 4px 0 rgba(10,24,49,0.12);
+  --color-sidebar-icon: #fff;
+}
+
 ::-webkit-scrollbar {
 	width: 10px;
 }

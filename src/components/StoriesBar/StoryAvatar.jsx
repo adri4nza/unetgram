@@ -21,8 +21,8 @@ const StoryAvatar = ({
     {showAdd && (
       <Box
         position="absolute"
-        bottom={2}
-        right={2}
+        bottom={4}
+        right={0}
         bg="blue.500"
         borderRadius="full"
         p={1}
@@ -35,7 +35,7 @@ const StoryAvatar = ({
         <AddIcon color="white" boxSize={3} />
       </Box>
     )}
-    <Text mt={2} fontSize="sm" color="white" noOfLines={1} maxW={16}>
+    <Text mt={2} fontSize="sm" color="text" noOfLines={1} maxW={16}>
       {label}
     </Text>
   </Box>
