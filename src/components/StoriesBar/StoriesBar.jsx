@@ -1,25 +1,9 @@
 import { Box, Avatar, Text, Flex, Modal, ModalOverlay, ModalContent, ModalBody, ModalCloseButton, useDisclosure, Image, IconButton, Progress } from "@chakra-ui/react";
 import { useState, useEffect } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, AddIcon, DeleteIcon } from "@chakra-ui/icons";
-import { firestore, storage } from "../../firebase/firebase";
-import { ref, uploadString, getDownloadURL, deleteObject } from "firebase/storage";
 import useAuthStore from "../../store/authStore";
 import useShowToast from "../../hooks/useShowToast";
-import { 
-  addDoc, 
-  collection, 
-  serverTimestamp, 
-  deleteDoc, 
-  doc as firestoreDoc, 
-  setDoc, 
-  getDocs, 
-  getDoc, 
-  query, 
-  orderBy, 
-  collection as firestoreCollection 
-} from "firebase/firestore";
-
-const STORY_DURATION = 3000; // 3 segundos
+import useStories from "../../hooks/useStories";
 
 const StoriesBar = () => {
   const [selectedUserIdx, setSelectedUserIdx] = useState(null);
@@ -31,13 +15,21 @@ const StoriesBar = () => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const authUser = useAuthStore((state) => state.user);
   const showToast = useShowToast();
-  const [isUploading, setIsUploading] = useState(false);
-  const [stories, setStories] = useState([]);
-  const [loadingStories, setLoadingStories] = useState(true);
-  const [viewers, setViewers] = useState([]); // Para guardar los viewers de la historia seleccionada
-  const [loadingViewers, setLoadingViewers] = useState(false);
 
-  // Mover estas líneas arriba para evitar ReferenceError
+  // Usar hook para toda la lógica de historias
+  const {
+    isUploading,
+    stories,
+    loadingStories,
+    viewers,
+    loadingViewers,
+    fetchStories,
+    uploadStory,
+    deleteStory,
+    markStoryAsViewed,
+    fetchViewers,
+  } = useStories(authUser, showToast);
+
   const selectedUser = selectedUserIdx !== null ? stories[selectedUserIdx] : null;
   const selectedStory = selectedUser ? selectedUser.stories[selectedStoryIdx] : null;
 
@@ -86,7 +78,7 @@ const StoriesBar = () => {
     function animate(ts) {
       if (!start) start = ts;
       const elapsed = ts - start;
-      const percent = Math.min((elapsed / STORY_DURATION) * 100, 100);
+      const percent = Math.min((elapsed / 3000) * 100, 100);
       setProgress(percent);
       if (percent < 100) {
         frame = requestAnimationFrame(animate);
@@ -120,179 +112,30 @@ const StoriesBar = () => {
   };
 
   const handleUploadStory = async () => {
-    if (!selectedFile || !authUser) return;
-    setIsUploading(true);
-    try {
-      // Subir imagen a Storage
-      const storyRef = ref(storage, `stories/${authUser.uid}/${Date.now()}`);
-      await uploadString(storyRef, previewUrl, "data_url");
-      const downloadURL = await getDownloadURL(storyRef);
-      // Guardar metadata en Firestore (colección stories, subcolección items)
-      await addDoc(collection(firestore, "stories", authUser.uid, "items"), {
-        userId: authUser.uid,
-        username: authUser.username || authUser.displayName || "",
-        imageURL: downloadURL,
-        createdAt: serverTimestamp(),
-      });
-      showToast("Éxito", "Historia subida correctamente", "success");
-      handleUploadModalClose();
-    } catch (error) {
-      showToast("Error", error.message, "error");
-    } finally {
-      setIsUploading(false);
-    }
+    if (!previewUrl || !authUser) return;
+    await uploadStory(previewUrl);
+    handleUploadModalClose();
   };
 
-  // Eliminar historia
   const handleDeleteStory = async () => {
     if (!selectedUser || !selectedStory) return;
     if (!window.confirm("¿Seguro que quieres borrar esta historia?")) return;
-    try {
-      // Extraer el nombre del archivo de la URL de Storage (último segmento después del último %2F)
-      const url = selectedStory.img;
-      // Buscar el último %2F y tomar lo que sigue hasta el ?
-      const match = url.match(/%2F([^%?]+)\?/);
-      const fileName = match ? decodeURIComponent(match[1]) : null;
-      if (fileName) {
-        const fileRef = ref(storage, `stories/${selectedUser.userId}/${fileName}`);
-        await deleteObject(fileRef);
-      }
-      await deleteDoc(firestoreDoc(firestore, "stories", selectedUser.userId, "items", selectedStory.id));
-      showToast("Historia eliminada", "La historia fue borrada correctamente", "success");
-      handleClose();
-      // Recargar historias después de borrar
-      fetchStories();
-    } catch (error) {
-      showToast("Error", error.message, "error");
-    }
+    await deleteStory(selectedUser, selectedStory, handleClose);
   };
-
-  // Función compartida para recargar historias
-  const fetchStories = async () => {
-    if (!authUser) return;
-    setLoadingStories(true);
-    const userDoc = await getDoc(firestoreDoc(firestore, "users", authUser.uid));
-    const userData = userDoc.data();
-    const following = userData?.following || [];
-    const usersToFetch = [authUser.uid, ...following];
-    const storiesArr = [];
-    const now = Date.now();
-    for (const uid of usersToFetch) {
-      const userDocSnap = await getDoc(firestoreDoc(firestore, "users", uid));
-      const userData = userDocSnap.data();
-      const username = userData?.username || userData?.displayName || "";
-      const profilePic = userData?.profilePicURL || "";
-      const q = query(collection(firestore, "stories", uid, "items"), orderBy("createdAt", "desc"));
-      const snap = await getDocs(q);
-      // Filtrar historias de menos de 24 horas
-      const validStories = snap.docs.filter(doc => {
-        const createdAt = doc.data().createdAt;
-        if (!createdAt) return false;
-        // createdAt puede ser Timestamp o Date
-        const createdAtMs = createdAt.seconds ? createdAt.seconds * 1000 : createdAt.toMillis ? createdAt.toMillis() : null;
-        if (!createdAtMs) return false;
-        return now - createdAtMs < 24 * 60 * 60 * 1000;
-      });
-      if (validStories.length > 0) {
-        storiesArr.push({
-          userId: uid,
-          username,
-          profilePic,
-          isOwn: uid === authUser.uid,
-          stories: validStories.map(doc => ({
-            id: doc.id,
-            img: doc.data().imageURL,
-            createdAt: doc.data().createdAt,
-          })),
-        });
-      }
-    }
-    setStories(storiesArr);
-    setLoadingStories(false);
-  };
-
-  // Recargar historias solo cuando el usuario cambia
-  useEffect(() => {
-    fetchStories();
-  }, [authUser]);
-
-  // Recargar historias después de subir una historia
-  useEffect(() => {
-    if (!isUploading && !isUploadOpen) {
-      fetchStories();
-    }
-  }, [isUploading, isUploadOpen, authUser]);
 
   // Registrar visualización de historia
   useEffect(() => {
-    const markStoryAsViewed = async () => {
-      if (!isOpen || !selectedUser || !selectedStory || !authUser) return;
-      // No registrar si es tu propia historia
-      if (selectedUser.userId === authUser.uid) return;
-      // Validar que todos los valores existen
-      if (!selectedUser.userId || !selectedStory.id || !authUser.uid) {
-        console.error("Algún valor es undefined:", {
-          selectedUserId: selectedUser.userId,
-          selectedStoryId: selectedStory.id,
-          authUserId: authUser.uid
-        });
-        return;
-      }
-      try {
-        await setDoc(
-          firestoreDoc(firestore, "stories", selectedUser.userId, "items", selectedStory.id, "views", authUser.uid),
-          {
-            userId: authUser.uid,
-            username: authUser.username || authUser.displayName || "",
-            profilePicURL: authUser.profilePicURL || "",
-            viewedAt: serverTimestamp(),
-          },
-          { merge: true }
-        );
-      } catch (e) {
-        // No mostrar error al usuario, es silencioso
-        console.error("Error al marcar historia como vista:", e);
-      }
-    };
-    markStoryAsViewed();
+    if (isOpen && selectedUser && selectedStory && authUser) {
+      markStoryAsViewed(selectedUser, selectedStory);
+    }
     // eslint-disable-next-line
   }, [isOpen, selectedUser, selectedStory, authUser]);
 
   // Obtener viewers de la historia seleccionada (solo si es tuya)
   useEffect(() => {
-    const fetchViewers = async () => {
-      setViewers([]);
-      if (!isOpen || !selectedUser || !selectedStory || !authUser) return;
-      if (selectedUser.userId !== authUser.uid) return;
-      setLoadingViewers(true);
-      try {
-        const viewsSnap = await getDocs(
-          firestoreCollection(
-            firestore,
-            "stories",
-            selectedUser.userId,
-            "items",
-            selectedStory.id,
-            "views"
-          )
-        );
-        const viewersArr = [];
-        for (const docSnap of viewsSnap.docs) {
-          const data = docSnap.data();
-          viewersArr.push({
-            userId: data.userId,
-            username: data.username,
-            profilePicURL: data.profilePicURL,
-            viewedAt: data.viewedAt,
-          });
-        }
-        setViewers(viewersArr);
-      } catch (e) {
-        setViewers([]);
-      }
-      setLoadingViewers(false);
-    };
-    fetchViewers();
+    if (isOpen && selectedUser && selectedStory && authUser && selectedUser.userId === authUser.uid) {
+      fetchViewers(selectedUser, selectedStory);
+    }
     // eslint-disable-next-line
   }, [isOpen, selectedUser, selectedStory, authUser]);
 
