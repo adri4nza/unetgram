@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { collection, query, orderBy, onSnapshot, addDoc, serverTimestamp, getDocs, where } from "firebase/firestore";
+import { collection, query, orderBy, onSnapshot, addDoc, serverTimestamp, getDocs, where, doc, getDoc } from "firebase/firestore";
 import { firestore } from "../firebase/firebase";
 import useAuthStore from "../store/authStore";
 import useShowToast from "./useShowToast";
@@ -50,17 +50,36 @@ const useComments = (postId) => {
           postId,
         });
 
-        // 2. Detectar menciones en el texto
+        // 2. Notificar al autor del post si no es el mismo que comenta
+        // Obtener el autor del post de forma eficiente
+        const postDocRef = doc(firestore, "posts", postId);
+        const postDocSnap = await getDoc(postDocRef);
+        let postAuthorUid = null;
+        if (postDocSnap.exists()) {
+          postAuthorUid = postDocSnap.data().createdBy;
+        }
+        // Si el autor existe y no es el mismo que comenta, notificar
+        if (postAuthorUid && postAuthorUid !== authUser.uid) {
+          await addDoc(collection(firestore, "users", postAuthorUid, "notifications"), {
+            type: "comment",
+            fromUid: authUser.uid,
+            fromUsername: authUser.username,
+            postId,
+            createdAt: serverTimestamp(),
+            text,
+          });
+        }
+
+        // 3. Detectar menciones en el texto
         const mentionRegex = /@([a-zA-Z0-9_]+)/g;
         const mentionedUsernames = Array.from(text.matchAll(mentionRegex)).map((m) => m[1]);
         if (mentionedUsernames.length > 0) {
-          // 3. Buscar usuarios mencionados en la colección 'users'
+          // 4. Buscar usuarios mencionados en la colección 'users'
           const usersRef = collection(firestore, "users");
-          // Firestore no permite where in con más de 10 elementos, pero normalmente no hay tantas menciones
           const q = where("username", "in", mentionedUsernames.slice(0, 10));
           const usersSnap = await getDocs(query(usersRef, q));
           const mentionedUsers = usersSnap.docs.map((doc) => ({ uid: doc.id, ...doc.data() }));
-          // 4. Crear notificación para cada usuario mencionado (evitar notificar al propio autor)
+          // 5. Crear notificación para cada usuario mencionado (evitar notificar al propio autor)
           for (const user of mentionedUsers) {
             if (user.uid === authUser.uid) continue;
             await addDoc(collection(firestore, "users", user.uid, "notifications"), {

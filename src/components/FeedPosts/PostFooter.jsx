@@ -96,9 +96,9 @@ const PostFooter = ({ post, isProfilePage, creatorProfile }) => {
 							{post.caption}
 						</Text>
 					</Text>
-					{post.comments.length > 0 && (
+					{comments.length > 0 && (
 						<Text fontSize='sm' color={"gray"} cursor={"pointer"} onClick={onOpen}>
-							Ver los {post.comments.length} comentarios.
+							Ver los {comments.length} comentarios.
 						</Text>
 					)}
 					{/* COMMENTS MODAL ONLY IN THE HOME PAGE */}

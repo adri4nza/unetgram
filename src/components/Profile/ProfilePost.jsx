@@ -100,7 +100,7 @@ const ProfilePost = ({ post, isOpen: isOpenProp, onClose: onCloseProp }) => {
 						<Flex color={"white"} _hover={{ color: "primary" }}>
 							<FaComment size={20} />
 							<Text fontWeight={"bold"} ml={2} color={"white"}>
-								{post.comments.length}
+								{comments.length}
 							</Text>
 						</Flex>
 					</Flex>
@@ -132,15 +132,9 @@ const ProfilePost = ({ post, isOpen: isOpenProp, onClose: onCloseProp }) => {
 							>
 								<Image src={post.imageURL} alt='profile post' />
 							</Flex>
-							<Flex flex={1} flexDir={"column"} px={10} display={{ base: "none", md: "flex" }}>
+							<Flex flex={1} flexDir={"column"} px={10} py={3} display={{ base: "none", md: "flex" }}>
 								<Flex alignItems={"center"} justifyContent={"space-between"}>
-									<Flex alignItems={"center"} gap={4}>
-										<Avatar src={userProfile.profilePicURL} size={"sm"} name='As a Programmer' />
-										<Text fontWeight={"bold"} fontSize={12}>
-											{userProfile.username}
-										</Text>
-									</Flex>
-
+									{post.caption && <Caption post={post} />}
 									{authUser?.uid === userProfile.uid && (
 										<Button
 											size={"sm"}
@@ -158,9 +152,6 @@ const ProfilePost = ({ post, isOpen: isOpenProp, onClose: onCloseProp }) => {
 								<Divider my={4} bg={"gray.500"} />
 
 								<VStack w='full' alignItems={"start"} maxH={"350px"} overflowY={"auto"}>
-									{/* CAPTION */}
-									{post.caption && <Caption post={post} />}
-									{/* COMMENTS */}
 									<CommentList comments={comments} />
 								</VStack>
 								<Divider my={4} bg={"gray.8000"} />
