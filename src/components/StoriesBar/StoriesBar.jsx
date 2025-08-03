@@ -1,9 +1,11 @@
-import { Box, Avatar, Text, Flex, Modal, ModalOverlay, ModalContent, ModalBody, ModalCloseButton, useDisclosure, Image, IconButton, Progress } from "@chakra-ui/react";
+import { Box, Text, Flex, useDisclosure } from "@chakra-ui/react";
 import { useState, useEffect } from "react";
-import { ChevronLeftIcon, ChevronRightIcon, AddIcon, DeleteIcon } from "@chakra-ui/icons";
 import useAuthStore from "../../store/authStore";
 import useShowToast from "../../hooks/useShowToast";
 import useStories from "../../hooks/useStories";
+import StoryAvatar from "./StoryAvatar";
+import StoryModal from "./StoryModal";
+import StoryUploadModal from "./StoryUploadModal";
 
 const StoriesBar = () => {
   const [selectedUserIdx, setSelectedUserIdx] = useState(null);
@@ -157,212 +159,58 @@ const StoriesBar = () => {
           <>
             {/* Si el usuario logueado NO tiene historias, mostrar su avatar con + para subir */}
             {(!stories.some(u => u.isOwn)) && authUser && (
-              <Box textAlign="center" position="relative">
-                <Avatar
-                  src={authUser.profilePicURL || undefined}
-                  size="lg"
-                  // border="1px solid #3182ce"
-                  // boxShadow="0 0 0 1px #3182ce"
-                  cursor="pointer"
-                  onClick={() => setIsUploadOpen(true)}
-                />
-                <Box
-                  position="absolute"
-                  bottom={2}
-                  right={2}
-                  bg="blue.500"
-                  borderRadius="full"
-                  p={1}
-                  boxSize={6}
-                  display="flex"
-                  alignItems="center"
-                  justifyContent="center"
-                  pointerEvents="none"
-                >
-                  <AddIcon color="white" boxSize={3} />
-                </Box>
-                <Text mt={2} fontSize="sm" color="white" noOfLines={1} maxW={16}>
-                  Tu
-                </Text>
-              </Box>
+              <StoryAvatar
+                isOwn={true}
+                hasStories={false}
+                onClick={() => setIsUploadOpen(true)}
+                showAdd={true}
+                label="Tu"
+                profilePic={authUser.profilePicURL}
+              />
             )}
             {stories.map((user, idx) => (
-              <Box key={user.userId} textAlign="center" position="relative">
-                <Avatar
-                  src={user.profilePic || undefined}
-                  size="lg"
-                  border={user.isOwn ? "2px solid #3182ce" : "2px solid #fff"}
-                  cursor={user.isOwn ? "pointer" : "pointer"}
-                  onClick={() => {
-                    if (user.isOwn) {
-                      if (user.stories.length > 0) handleStoryClick(idx);
-                      else setIsUploadOpen(true);
-                    } else handleStoryClick(idx);
-                  }}
-                />
-                {/* Solo mostrar el + si el usuario NO tiene historias */}
-                {user.isOwn && user.stories.length === 0 && (
-                  <Box
-                    position="absolute"
-                    bottom={2}
-                    right={2}
-                    bg="blue.500"
-                    borderRadius="full"
-                    p={1}
-                    boxSize={6}
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="center"
-                    pointerEvents="none"
-                  >
-                    <AddIcon color="white" boxSize={3} />
-                  </Box>
-                )}
-                <Text mt={2} fontSize="sm" color="white" noOfLines={1} maxW={16}>
-                  {user.isOwn ? "Tu" : user.username}
-                </Text>
-              </Box>
+              <StoryAvatar
+                key={user.userId}
+                isOwn={user.isOwn}
+                hasStories={user.stories.length > 0}
+                onClick={() => {
+                  if (user.isOwn) {
+                    if (user.stories.length > 0) handleStoryClick(idx);
+                    else setIsUploadOpen(true);
+                  } else handleStoryClick(idx);
+                }}
+                showAdd={user.isOwn && user.stories.length === 0}
+                label={user.isOwn ? "Tu" : user.username}
+                profilePic={user.profilePic}
+              />
             ))}
           </>
         )}
       </Flex>
       {/* Modal de subida de historia */}
-      <Modal isOpen={isUploadOpen} onClose={handleUploadModalClose} isCentered size="sm">
-        <ModalOverlay />
-        <ModalContent bg="card" borderRadius="lg">
-          <ModalCloseButton color="text" />
-          <ModalBody p={4} display="flex" flexDirection="column" alignItems="center">
-            <Text color="text" fontWeight="bold" mb={4}>Subir nueva historia</Text>
-            <input type="file" accept="image/*,video/*" style={{ display: "none" }} id="story-upload-input" onChange={handleFileChange} />
-            {!previewUrl && (
-              <label htmlFor="story-upload-input">
-                <Box as="span" color="text" bg="primary" px={4} py={2} borderRadius="md" mb={4} _hover={{ bg: "hover" }} cursor="pointer">
-                  Seleccionar archivo
-                </Box>
-              </label>
-            )}
-            {previewUrl && (
-              <Image src={previewUrl} alt="preview" maxH="250px" borderRadius="md" mb={4} />
-            )}
-            {previewUrl && (
-              <Box as="button" color="text" bg="primary" px={4} py={2} borderRadius="md" _hover={{ bg: "hover" }} onClick={handleUploadStory} isLoading={isUploading} disabled={isUploading}>
-                {isUploading ? "Subiendo..." : "Subir historia"}
-              </Box>
-            )}
-          </ModalBody>
-        </ModalContent>
-      </Modal>
-      <Modal isOpen={isOpen} onClose={handleClose} isCentered size="md">
-        <ModalOverlay />
-        <ModalContent bg="card" borderRadius="lg" minW="350px">
-          <ModalBody p={4} display="flex" flexDirection="column" alignItems="center" position="relative">
-            {selectedUser && selectedStory && (
-              <>
-                {/* Barra de progreso */}
-                <Flex w="full" mb={2} gap={1}>
-                  {selectedUser.stories.map((story, idx) => (
-                    <Progress
-                      key={story.id}
-                      value={
-                        idx < selectedStoryIdx
-                          ? 100
-                          : idx === selectedStoryIdx
-                            ? progress
-                            : 0
-                      }
-                      size="xs"
-                      flex={1}
-                      colorScheme="blue"
-                      bg="gray.600"
-                      borderRadius="md"
-                      transition={idx === selectedStoryIdx ? "none" : "all 0.3s"}
-                    />
-                  ))}
-                </Flex>
-                {/* Header: avatar, username, botón subir y borrar */}
-                <Flex w="full" alignItems="center" justifyContent="space-between" mb={2} px={1}>
-                  <Flex alignItems="center" gap={2}>
-                    <Avatar src={selectedUser.profilePic || undefined} size="md" />
-                    <Text color="text" fontWeight="bold">{selectedUser.username}</Text>
-                  </Flex>
-                  {selectedUser.isOwn && (
-                    <Flex gap={2}>
-                      <IconButton
-                        icon={<AddIcon />}
-                        aria-label="Subir otra historia"
-                        size="sm"
-                        colorScheme="blue"
-                        variant="ghost"
-                        onClick={() => { setIsUploadOpen(true); handleClose(); }}
-                        title="Subir otra historia"
-                      />
-                      <IconButton
-                        icon={<DeleteIcon />}
-                        aria-label="Borrar historia"
-                        size="sm"
-                        colorScheme="red"
-                        variant="ghost"
-                        onClick={handleDeleteStory}
-                        title="Borrar historia"
-                      />
-                    </Flex>
-                  )}
-                </Flex>
-                {/* Imagen y navegación */}
-                <Box position="relative" w="full" display="flex" alignItems="center" justifyContent="center" minH="350px">
-                  <IconButton
-                    icon={<ChevronLeftIcon boxSize={6} />}
-                    aria-label="Anterior"
-                    onClick={handlePrev}
-                    position="absolute"
-                    left={0}
-                    top="50%"
-                    transform="translateY(-50%)"
-                    bg="transparent"
-                    color="text"
-                    _hover={{ bg: "whiteAlpha.300" }}
-                  />
-                  <Image src={selectedStory.img} alt="story" borderRadius="md" maxH="400px" maxW="90%" objectFit="contain" mx="auto" />
-                  <IconButton
-                    icon={<ChevronRightIcon boxSize={6} />}
-                    aria-label="Siguiente"
-                    onClick={handleNext}
-                    position="absolute"
-                    right={0}
-                    top="50%"
-                    transform="translateY(-50%)"
-                    bg="transparent"
-                    color="text"
-                    _hover={{ bg: "whiteAlpha.300" }}
-                  />
-                </Box>
-                {/* Mostrar viewers si es tu historia */}
-                {selectedUser.isOwn && (
-                  <Box w="full" mt={4}>
-                    <Text color="text" fontWeight="bold" mb={2} fontSize="sm">
-                      Visto por:
-                    </Text>
-                    {loadingViewers ? (
-                      <Text color="gray.400" fontSize="sm">Cargando...</Text>
-                    ) : viewers.length === 0 ? (
-                      <Text color="gray.400" fontSize="sm">Nadie ha visto esta historia aún.</Text>
-                    ) : (
-                      <Flex gap={2} flexWrap="wrap">
-                        {viewers.map((viewer) => (
-                          <Flex key={viewer.userId} alignItems="center" gap={2} mb={1}>
-                            <Avatar src={viewer.profilePicURL || undefined} size="xs" />
-                            <Text color="text" fontSize="sm">{viewer.username}</Text>
-                          </Flex>
-                        ))}
-                      </Flex>
-                    )}
-                  </Box>
-                )}
-              </>
-            )}
-          </ModalBody>
-        </ModalContent>
-      </Modal>
+      <StoryUploadModal
+        isOpen={isUploadOpen}
+        onClose={handleUploadModalClose}
+        handleFileChange={handleFileChange}
+        previewUrl={previewUrl}
+        handleUploadStory={handleUploadStory}
+        isUploading={isUploading}
+      />
+      <StoryModal
+        isOpen={isOpen}
+        onClose={handleClose}
+        selectedUser={selectedUser}
+        selectedStory={selectedStory}
+        selectedStoryIdx={selectedStoryIdx}
+        progress={progress}
+        handlePrev={handlePrev}
+        handleNext={handleNext}
+        handleDeleteStory={handleDeleteStory}
+        setIsUploadOpen={setIsUploadOpen}
+        handleClose={handleClose}
+        loadingViewers={loadingViewers}
+        viewers={viewers}
+      />
     </Box>
   );
 };
