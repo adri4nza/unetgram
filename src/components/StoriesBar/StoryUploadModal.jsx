@@ -1,4 +1,4 @@
-import { Modal, ModalOverlay, ModalContent, ModalBody, ModalCloseButton, Text, Box, Image } from "@chakra-ui/react";
+import { Modal, ModalOverlay, ModalContent, ModalBody, ModalCloseButton, Text, Box, Image, Textarea } from "@chakra-ui/react";
 
 const StoryUploadModal = ({
   isOpen,
@@ -6,7 +6,9 @@ const StoryUploadModal = ({
   handleFileChange,
   previewUrl,
   handleUploadStory,
-  isUploading
+  isUploading,
+  storyText,
+  setStoryText
 }) => (
   <Modal isOpen={isOpen} onClose={onClose} isCentered size="sm">
     <ModalOverlay />
@@ -26,7 +28,32 @@ const StoryUploadModal = ({
           <Image src={previewUrl} alt="preview" maxH="250px" borderRadius="md" mb={4} />
         )}
         {previewUrl && (
-          <Box as="button" color="text" bg="primary" px={4} py={2} borderRadius="md" _hover={{ bg: "hover" }} onClick={handleUploadStory} isLoading={isUploading ? 1 : 0} disabled={isUploading}>
+          <Textarea
+            placeholder="Agrega un texto o emojis a tu historia..."
+            value={storyText}
+            onChange={e => setStoryText(e.target.value)}
+            mb={4}
+            maxLength={200}
+            bg="bg"
+            color="text"
+            borderColor="border"
+            borderRadius="md"
+            resize="none"
+            rows={3}
+          />
+        )}
+        {previewUrl && (
+          <Box
+            as="button"
+            color="text"
+            bg="primary"
+            px={4}
+            py={2}
+            borderRadius="md"
+            _hover={{ bg: "hover" }}
+            onClick={handleUploadStory}
+            disabled={isUploading}
+          >
             {isUploading ? "Subiendo..." : "Subir historia"}
           </Box>
         )}

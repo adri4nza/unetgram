@@ -57,6 +57,7 @@ export default function useStories(authUser, showToast) {
           stories: validStories.map(doc => ({
             id: doc.id,
             img: doc.data().imageURL,
+            text: doc.data().text || "",
             createdAt: doc.data().createdAt,
           })),
         });
@@ -67,7 +68,7 @@ export default function useStories(authUser, showToast) {
   }, [authUser]);
 
   // Upload story
-  const uploadStory = useCallback(async (fileDataUrl) => {
+  const uploadStory = useCallback(async (fileDataUrl, storyText = "") => {
     if (!fileDataUrl || !authUser) return;
     setIsUploading(true);
     try {
@@ -78,6 +79,7 @@ export default function useStories(authUser, showToast) {
         userId: authUser.uid,
         username: authUser.username || authUser.displayName || "",
         imageURL: downloadURL,
+        text: storyText,
         createdAt: serverTimestamp(),
       });
       showToast && showToast("Éxito", "Historia subida correctamente", "success");

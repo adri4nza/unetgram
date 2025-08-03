@@ -87,6 +87,11 @@ const StoryModal = ({
               _hover={{ bg: "whiteAlpha.300" }}
             />
             <Image src={selectedStory.img} alt="story" borderRadius="md" maxH="400px" maxW="90%" objectFit="contain" mx="auto" />
+            {selectedStory.text && (
+              <Box position="absolute" bottom={4} left="50%" transform="translateX(-50%)" bg="rgba(0,0,0,0.6)" color="white" px={4} py={2} borderRadius="md" maxW="80%" textAlign="center" fontSize="lg" wordBreak="break-word">
+                {selectedStory.text}
+              </Box>
+            )}
             <IconButton
               icon={<ChevronRightIcon boxSize={6} />}
               aria-label="Siguiente"

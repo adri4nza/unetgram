@@ -14,6 +14,7 @@ const StoriesBar = () => {
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
+  const [storyText, setStoryText] = useState("");
   const { isOpen, onOpen, onClose } = useDisclosure();
   const authUser = useAuthStore((state) => state.user);
   const showToast = useShowToast();
@@ -111,11 +112,12 @@ const StoriesBar = () => {
     setIsUploadOpen(false);
     setSelectedFile(null);
     setPreviewUrl(null);
+    setStoryText("");
   };
 
   const handleUploadStory = async () => {
     if (!previewUrl || !authUser) return;
-    await uploadStory(previewUrl);
+    await uploadStory(previewUrl, storyText);
     handleUploadModalClose();
   };
 
@@ -195,6 +197,8 @@ const StoriesBar = () => {
         previewUrl={previewUrl}
         handleUploadStory={handleUploadStory}
         isUploading={isUploading}
+        storyText={storyText}
+        setStoryText={setStoryText}
       />
       <StoryModal
         isOpen={isOpen}
