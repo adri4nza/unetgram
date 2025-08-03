@@ -29,6 +29,7 @@ import { arrayRemove, deleteDoc, doc, updateDoc } from "firebase/firestore";
 import usePostStore from "../../store/postStore";
 import Caption from "../Comment/Caption";
 import useComments from "../../hooks/useComments";
+import ImageModal from "../Common/ImageModal";
 
 const ProfilePost = ({ post, isOpen: isOpenProp, onClose: onCloseProp }) => {
 	const { isOpen, onOpen, onClose } = useDisclosure();
@@ -36,6 +37,7 @@ const ProfilePost = ({ post, isOpen: isOpenProp, onClose: onCloseProp }) => {
 	const authUser = useAuthStore((state) => state.user);
 	const showToast = useShowToast();
 	const [isDeleting, setIsDeleting] = useState(false);
+	const [isImgModalOpen, setIsImgModalOpen] = useState(false);
 	const deletePost = usePostStore((state) => state.deletePost);
 	const decrementPostsCount = useUserProfileStore((state) => state.deletePost);
 	const { comments, loading, addComment, isAdding, error } = useComments(post.id);
@@ -109,9 +111,16 @@ const ProfilePost = ({ post, isOpen: isOpenProp, onClose: onCloseProp }) => {
 				<Image src={post.imageURL} alt='profile post' w={"100%"} h={"100%"} objectFit={"cover"} />
 			</GridItem>
 
-			<Modal isOpen={isControlled ? isOpenProp : isOpen} onClose={isControlled ? onCloseProp : onClose} isCentered={true} size={{ base: "3xl", md: "5xl" }}>
+			<Modal isOpen={isControlled ? isOpenProp : isOpen} onClose={isControlled ? onCloseProp : onClose} isCentered={true} size={{ base: "md", sm: "lg", md: "5xl" }} motionPreset="scale">
 				<ModalOverlay />
-				<ModalContent bg={"card"} borderRadius={8} border="1px solid" borderColor="border">
+				<ModalContent
+					bg={"card"}
+					borderRadius={8}
+					border="1px solid"
+					borderColor="border"
+					mx={{ base: 2, sm: 4, md: 0 }}
+					w={{ base: "100%", sm: "90%", md: "auto" }}
+				>
 					<ModalCloseButton />
 					<ModalBody bg={"card"} pb={5}>
 						<Flex
@@ -120,19 +129,28 @@ const ProfilePost = ({ post, isOpen: isOpenProp, onClose: onCloseProp }) => {
 							mx={"auto"}
 							maxH={"90vh"}
 							minH={"50vh"}
+							flexDir={{ base: "column", md: "row" }}
 						>
 							<Flex
 								borderRadius={4}
 								overflow={"hidden"}
 								border={"1px solid"}
 								borderColor={"border"}
-								flex={1.5}
+								flex={{ base: "unset", md: 1.5 }}
 								justifyContent={"center"}
 								alignItems={"center"}
+								mb={{ base: 4, md: 0 }}
 							>
-								<Image src={post.imageURL} alt='profile post' />
+								<Image
+									src={post.imageURL}
+									alt='profile post'
+									maxH={{ base: "40vh", md: "unset" }}
+									maxW="100%"
+									cursor="zoom-in"
+									onClick={() => setIsImgModalOpen(true)}
+								/>
 							</Flex>
-							<Flex flex={1} flexDir={"column"} px={10} py={3} display={{ base: "none", md: "flex" }}>
+							<Flex flex={1} flexDir={"column"} px={{ base: 2, md: 10 }} py={3}>
 								<Flex alignItems={"center"} justifyContent={"space-between"}>
 									{post.caption && <Caption post={post} />}
 									{authUser?.uid === userProfile.uid && (
@@ -151,7 +169,7 @@ const ProfilePost = ({ post, isOpen: isOpenProp, onClose: onCloseProp }) => {
 								</Flex>
 								<Divider my={4} bg={"gray.500"} />
 
-								<VStack w='full' alignItems={"start"} maxH={"350px"} overflowY={"auto"}>
+								<VStack w='full' alignItems={"start"} maxH={{ base: "200px", md: "350px" }} overflowY="auto">
 									<CommentList comments={comments} />
 								</VStack>
 								<Divider my={4} bg={"gray.8000"} />
@@ -162,6 +180,13 @@ const ProfilePost = ({ post, isOpen: isOpenProp, onClose: onCloseProp }) => {
 					</ModalBody>
 				</ModalContent>
 			</Modal>
+
+			<ImageModal
+				isOpen={isImgModalOpen}
+				onClose={() => setIsImgModalOpen(false)}
+				imageURL={post.imageURL}
+				alt="profile post full"
+			/>
 		</>
 	);
 };
