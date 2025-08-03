@@ -24,7 +24,6 @@ const ChatWindow = ({
   setShowChat
 }) => (
   <Flex
-    flex={1}
     direction="column"
     justify="space-between"
     bg="card"
@@ -32,10 +31,14 @@ const ChatWindow = ({
     p={4}
     border="1px solid"
     borderColor="border"
+    flex={1}
+    minH={0} // Permite que el contenido con overflowY se ajuste correctamente
+    h="100%"
+    maxH="100vh"
     display={{ base: showChat ? "flex" : "none", md: "flex" }}
     transition="all 0.3s"
   >
-    <Box>
+    <Box minH={0}>
       {selectedChat && (
         <Flex align="center" gap={3} mb={4}>
           {showChat && (
@@ -61,7 +64,7 @@ const ChatWindow = ({
           />
         </Flex>
       )}
-      <Box minH="300px" maxH="70vh" mb={4} overflowY="auto" display="flex" flexDirection="column">
+      <Box minH="200px" maxH={{ base: "40vh", md: "70vh" }} mb={4} overflowY="auto" display="flex" flexDirection="column">
         {loadingMessages ? (
           <Spinner size="lg" color="primary" thickness="4px" alignSelf="center" />
         ) : messages.length === 0 ? (

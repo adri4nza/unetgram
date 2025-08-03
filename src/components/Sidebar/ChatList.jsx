@@ -6,19 +6,7 @@ const ChatList = ({
   setSelectedChat,
   setShowChat
 }) => (
-  <Box
-    w={{ base: "100%", md: "300px" }}
-    minW={{ base: "100%", md: "300px" }}
-    maxW={{ base: "100%", md: "300px" }}
-    display={{ base: "block", md: "block" }}
-    bg="card"
-    borderRight={{ base: "none", md: "1px solid" }}
-    borderColor={{ base: undefined, md: "border" }}
-    pr={2}
-    pl={2}
-    borderRadius={8}
-    transition="all 0.3s"
-  >
+  <>
     <Heading size="sm" mb={4} ml={6} mt={4} color="text">Chats</Heading>
     <VStack align="stretch" spacing={2}>
       {followedUsers.length === 0 ? (
@@ -46,7 +34,7 @@ const ChatList = ({
         </Flex>
       ))}
     </VStack>
-  </Box>
+  </>
 );
 
 export default ChatList;
