@@ -8,7 +8,7 @@ import {
 	ModalHeader,
 	ModalOverlay,
 } from "@chakra-ui/react";
-import Comment from "../Comment/Comment";
+import CommentList from "../Comment/CommentList";
 import usePostComment from "../../hooks/usePostComment";
 import { useEffect, useRef, useState } from "react";
 import MentionInput from "../Common/MentionInput";
@@ -51,9 +51,7 @@ const CommentsModal = ({ isOpen, onClose, post }) => {
 						overflowY={"auto"}
 						ref={commentsContainerRef}
 					>
-						{post.comments.map((comment, idx) => (
-							<Comment key={idx} comment={comment} />
-						))}
+						<CommentList comments={post.comments} />
 					</Flex>
 					<form onSubmit={handleSubmitComment} style={{ marginTop: "2rem" }}>
 						<MentionInput

@@ -17,7 +17,7 @@ import {
 import { AiFillHeart } from "react-icons/ai";
 import { FaComment } from "react-icons/fa";
 import { MdDelete } from "react-icons/md";
-import Comment from "../Comment/Comment";
+import CommentList from "../Comment/CommentList";
 import PostFooter from "../FeedPosts/PostFooter";
 import useUserProfileStore from "../../store/userProfileStore";
 import useAuthStore from "../../store/authStore";
@@ -159,9 +159,7 @@ const ProfilePost = ({ post, isOpen: isOpenProp, onClose: onCloseProp }) => {
 									{/* CAPTION */}
 									{post.caption && <Caption post={post} />}
 									{/* COMMENTS */}
-									{post.comments.map((comment, idx) => (
-										<Comment key={comment.id || idx} comment={comment} />
-									))}
+									<CommentList comments={post.comments} />
 								</VStack>
 								<Divider my={4} bg={"gray.8000"} />
 
