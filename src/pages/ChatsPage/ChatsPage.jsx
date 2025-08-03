@@ -1,165 +1,34 @@
 import { Box, Heading, Flex, VStack, Avatar, Text, Input, IconButton, Spinner } from "@chakra-ui/react";
-import { useState, useEffect, useRef } from "react";
-import { ArrowForwardIcon, ArrowBackIcon } from "@chakra-ui/icons";
-import { firestore, auth, storage } from "../../firebase/firebase";
 import { useAuthState } from "react-firebase-hooks/auth";
-import {
-	collection,
-	addDoc,
-	query,
-	orderBy,
-	onSnapshot,
-	serverTimestamp,
-	where,
-	getDocs,
-	doc,
-	getDoc,
-	deleteDoc,
-} from "firebase/firestore";
+import { ArrowForwardIcon, ArrowBackIcon } from "@chakra-ui/icons";
+import { auth } from "../../firebase/firebase";
+import useChat from "../../hooks/useChat";
 import { MdDelete } from "react-icons/md";
 import { MdImage } from "react-icons/md";
-import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 
 const ChatsPage = () => {
 	const [authUser] = useAuthState(auth);
-	const [selectedChat, setSelectedChat] = useState(null);
-	const [message, setMessage] = useState("");
-	const [messages, setMessages] = useState([]);
-	const [followedUsers, setFollowedUsers] = useState([]);
-	const [loadingMessages, setLoadingMessages] = useState(false);
-	const [showChat, setShowChat] = useState(false); // solo para mobile
-	const [imageFile, setImageFile] = useState(null);
-	const [imagePreview, setImagePreview] = useState(null);
-	const [uploadProgress, setUploadProgress] = useState(0);
-	const messagesEndRef = useRef();
-	const fileInputRef = useRef();
-
-	// Obtener usuarios seguidos
-	useEffect(() => {
-		const fetchFollowedUsers = async () => {
-			if (!authUser) return;
-			const userDoc = await getDoc(doc(firestore, "users", authUser.uid));
-			const userData = userDoc.data();
-			const following = userData?.following || [];
-			if (following.length === 0) return setFollowedUsers([]);
-			const usersRef = collection(firestore, "users");
-			const q = query(usersRef, where("uid", "in", following));
-			const snapshot = await getDocs(q);
-			const users = snapshot.docs.map(doc => doc.data());
-			setFollowedUsers(users);
-			if (users.length > 0 && !selectedChat) setSelectedChat(users[0]);
-		};
-		fetchFollowedUsers();
-	}, [authUser]);
-
-	// Escuchar mensajes en tiempo real
-	useEffect(() => {
-		if (!authUser || !selectedChat) return;
-		setLoadingMessages(true);
-		const chatId = getChatId(authUser.uid, selectedChat.uid);
-		const q = query(
-			collection(firestore, "messages"),
-			where("chatId", "==", chatId),
-			orderBy("createdAt", "asc")
-		);
-		const unsubscribe = onSnapshot(q, (snapshot) => {
-			setMessages(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-			setLoadingMessages(false);
-		});
-		return () => {
-			setMessages([]);
-			setLoadingMessages(false);
-			unsubscribe();
-		};
-	}, [authUser, selectedChat]);
-
-	// Scroll automático al último mensaje
-	useEffect(() => {
-		if (messagesEndRef.current) {
-			messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
-		}
-	}, [messages]);
-
-	function getChatId(uid1, uid2) {
-		return [uid1, uid2].sort().join("_");
-	}
-
-	const handleSendImage = async () => {
-		if (!imageFile || !authUser || !selectedChat) return;
-		const chatId = getChatId(authUser.uid, selectedChat.uid);
-		const storageRef = ref(storage, `chatImages/${chatId}/${Date.now()}_${imageFile.name}`);
-		const uploadTask = uploadBytesResumable(storageRef, imageFile);
-		return new Promise((resolve, reject) => {
-			uploadTask.on(
-				"state_changed",
-				(snapshot) => {
-					const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-					setUploadProgress(progress);
-				},
-				(error) => {
-					setUploadProgress(0);
-					reject(error);
-				},
-				async () => {
-					const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-					await addDoc(collection(firestore, "messages"), {
-						chatId,
-						senderId: authUser.uid,
-						receiverId: selectedChat.uid,
-						imageUrl: downloadURL,
-						createdAt: serverTimestamp(),
-					});
-					setImageFile(null);
-					setImagePreview(null);
-					setUploadProgress(0);
-					resolve();
-				}
-			);
-		});
-	};
-
-	const handleSendMessage = async () => {
-		if (imageFile) {
-			await handleSendImage();
-			return;
-		}
-		if (!message.trim() || !authUser || !selectedChat) return;
-		if (message.length > 200) {
-			alert("El mensaje no puede tener más de 200 caracteres.");
-			return;
-		}
-		const chatId = getChatId(authUser.uid, selectedChat.uid);
-		await addDoc(collection(firestore, "messages"), {
-			chatId,
-			senderId: authUser.uid,
-			receiverId: selectedChat.uid,
-			text: message,
-			createdAt: serverTimestamp(),
-		});
-		setMessage("");
-	};
-
-	const handleDeleteChat = async () => {
-		if (!authUser || !selectedChat) return;
-		if (!window.confirm("¿Seguro que quieres eliminar todos los mensajes de este chat?")) return;
-		const chatId = getChatId(authUser.uid, selectedChat.uid);
-		const q = query(collection(firestore, "messages"), where("chatId", "==", chatId));
-		const snapshot = await getDocs(q);
-		const batchDeletes = snapshot.docs.map(docSnap => deleteDoc(docSnap.ref));
-		await Promise.all(batchDeletes);
-		setMessages([]);
-	};
-
-	const handleImageChange = (e) => {
-		const file = e.target.files[0];
-		if (file && file.type.startsWith("image/")) {
-			setImageFile(file);
-			setImagePreview(URL.createObjectURL(file));
-		} else {
-			setImageFile(null);
-			setImagePreview(null);
-		}
-	};
+	const {
+		selectedChat,
+		setSelectedChat,
+		message,
+		setMessage,
+		messages,
+		followedUsers,
+		loadingMessages,
+		showChat,
+		setShowChat,
+		imageFile,
+		setImageFile,
+		imagePreview,
+		setImagePreview,
+		uploadProgress,
+		messagesEndRef,
+		fileInputRef,
+		handleSendMessage,
+		handleDeleteChat,
+		handleImageChange,
+	} = useChat(authUser);
 
 	return (
 		<Flex h="100vh" p={4} gap={4} bg="bg">
