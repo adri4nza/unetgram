@@ -47,9 +47,8 @@ const FeedPosts = ({ postId }) => {
 			{!isLoading && posts.length === 0 && (
 				<>
 					<Text fontSize={"md"} color={"red.400"}>
-						Dayuum. Looks like you don&apos;t have any friends.
+						Vaya... No tienes amigos.
 					</Text>
-					<Text color={"red.400"}>Stop coding and go make some!!</Text>
 				</>
 			)}
 
