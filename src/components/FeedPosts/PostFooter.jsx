@@ -31,23 +31,6 @@ const PostFooter = ({ post, isProfilePage, creatorProfile }) => {
 		setComment("");
 	};
 
-	const handleCommentChange = (e) => {
-		const value = e.target.value;
-		setComment(value);
-		const cursor = e.target.selectionStart;
-		const textUntilCursor = value.slice(0, cursor);
-		const match = /(^|\s)@(\w*)$/.exec(textUntilCursor);
-		if (match) {
-			setShowMentions(true);
-			setMentionQuery(match[2]);
-			setMentionStart(cursor - match[2].length);
-		} else {
-			setShowMentions(false);
-			setMentionQuery("");
-			setMentionStart(null);
-		}
-	};
-
 	const handleSelectMention = (username) => {
 		if (mentionStart !== null) {
 			const before = comment.slice(0, mentionStart - 1 >= 0 ? mentionStart - 1 : 0);
@@ -101,7 +84,6 @@ const PostFooter = ({ post, isProfilePage, creatorProfile }) => {
 							Ver los {comments.length} comentarios.
 						</Text>
 					)}
-					{/* COMMENTS MODAL ONLY IN THE HOME PAGE */}
 					{isOpen ? <CommentsModal isOpen={isOpen} onClose={onClose} post={post} /> : null}
 				</>
 			)}

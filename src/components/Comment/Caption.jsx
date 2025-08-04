@@ -5,11 +5,9 @@ import useUserProfileStore from "../../store/userProfileStore";
 import { renderTextWithMentions } from "../Common/RenderWithMentions";
 
 const Caption = ({ post }) => {
-	// Si post.userProfile existe, úsalo; si no, usa el store (para compatibilidad)
 	const userProfile = post.userProfile || useUserProfileStore((state) => state.userProfile);
 
 	if (!userProfile) {
-		// Puedes mostrar un loader, un fallback, o simplemente null
 		return (
 			<Flex gap={4} alignItems="center">
 				<SkeletonCircle size="8" />

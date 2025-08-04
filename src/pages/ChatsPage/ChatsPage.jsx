@@ -31,7 +31,6 @@ const ChatsPage = () => {
 
 	return (
 		<Flex h="100vh" p={4} gap={4} bg="bg">
-			{/* Lista de conversaciones */}
 			<Box
 				w={{ base: showChat ? "0" : "100%", md: "300px" }}
 				minW={{ base: showChat ? "0" : "100%", md: "300px" }}
@@ -60,7 +59,6 @@ const ChatsPage = () => {
 				</VStack>
 			</Box>
 
-			{/* Área de chat */}
 			<Flex
 				flex={1}
 				direction="column"

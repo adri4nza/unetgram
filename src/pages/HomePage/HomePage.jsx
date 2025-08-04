@@ -5,7 +5,6 @@ import StoriesBar from "../../components/StoriesBar/StoriesBar";
 const HomePage = () => {
 	return (
 		<Container maxW={"container.lg"}>
-			{/* Barra de historias */}
 			<StoriesBar />
 			<Flex gap={20}>
 				<Box flex={2} py={10}>

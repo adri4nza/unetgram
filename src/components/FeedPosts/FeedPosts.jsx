@@ -52,7 +52,6 @@ const FeedPosts = ({ postId }) => {
 				</>
 			)}
 
-			{/* Modal para mostrar el post completo si postId está presente */}
 			{modalPost && modalPost.userProfile && (
 				<ProfilePost post={modalPost} isOpen={!!modalPost} onClose={handleCloseModal} />
 			)}

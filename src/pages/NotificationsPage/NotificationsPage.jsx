@@ -46,7 +46,7 @@ const NotificationsPage = () => {
           })
         )}
       </VStack>
-      {/* Modal de post */}
+
       {selectedPostId && isPostLoading && (
         <Box position="fixed" top={0} left={0} w="100vw" h="100vh" display="flex" alignItems="center" justifyContent="center" zIndex={2000} bg="blackAlpha.600">
           <Loader size="xl" color="primary.500" thickness="4px" />
@@ -54,11 +54,6 @@ const NotificationsPage = () => {
       )}
       {selectedPostId && !isPostLoading && post && userProfile && (
         <ProfilePost post={{ ...post, userProfile }} isOpen={true} onClose={handleCloseModal} />
-      )}
-      {selectedPostId && isPostLoading && (
-        <Box position="fixed" top={0} left={0} w="100vw" h="100vh" display="flex" alignItems="center" justifyContent="center" zIndex={2000} bg="blackAlpha.600">
-          <Loader size="xl" color="primary.500" thickness="4px" />
-        </Box>
       )}
     </Box>
   );

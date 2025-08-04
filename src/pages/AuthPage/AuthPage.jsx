@@ -8,12 +8,10 @@ const AuthPage = () => {
 			<ThemeToggle placement="flex-end" position="absolute" top={4} right={4} zIndex={2} boxShadow="md" bg="card" />
 			<Container maxW={"container.md"} padding={0}>
 				<Flex justifyContent={"center"} alignItems={"center"} gap={10}>
-					{/* Left hand-side */}
 					<Box display={{ base: "none", md: "block" }}>
 						<Image src='../../../public/UNEGRAM_Mesa de trabajo 1 copia 2.png' h={400} w={"auto"} alt='Phone img' />
 					</Box>
 
-					{/* Right hand-side */}
 					<VStack spacing={4} align={"stretch"}>
 						<AuthForm />
 					</VStack>

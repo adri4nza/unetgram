@@ -15,7 +15,7 @@ const ProfilePage = () => {
 	const { username } = useParams();
 	const { isLoading, userProfile } = useGetUserProfileByUsername(username);
 	const authUser = useAuthStore((state) => state.user);
-	const refreshAuthProfile = useUserProfileStore((state) => state.refreshProfile); // Debes tener este método en tu store
+	const refreshAuthProfile = useUserProfileStore((state) => state.refreshProfile);
 	const userProfileStoreProfile = useUserProfileStore((state) => state.userProfile);
 
 	const userNotFound = !isLoading && !userProfile;
@@ -23,7 +23,7 @@ const ProfilePage = () => {
 
 	const isOwnProfile = authUser && userProfile && authUser.username === userProfile.username;
 
-	const [modalType, setModalType] = useState(null); // 'followers' | 'following' | null
+	const [modalType, setModalType] = useState(null);
 	const [modalOpen, setModalOpen] = useState(false);
 
 	const openFollowersModal = () => { setModalType('followers'); setModalOpen(true); };
@@ -42,7 +42,6 @@ const ProfilePage = () => {
 				const ids = userProfile[modalType] || [];
 				if (ids.length === 0) { setUserList([]); setLoadingList(false); return; }
 
-				// Firestore 'in' query limit is 10
 				const batches = [];
 				for (let i = 0; i < ids.length; i += 10) {
 					const batchIds = ids.slice(i, i + 10);
@@ -61,11 +60,9 @@ const ProfilePage = () => {
 		fetchList();
 	}, [modalType, modalOpen, userProfile]);
 
-	// Refrescar perfil del usuario logueado tras follow/unfollow
 	useEffect(() => {
 		if (!modalOpen) return;
 		const handleFollowUnfollow = async () => {
-			// Escuchar cambios en el store global del usuario logueado
 			if (authUser && (modalType === 'following' || modalType === 'followers')) {
 				await refreshAuthProfile(authUser.username);
 			}
@@ -74,7 +71,6 @@ const ProfilePage = () => {
 		return () => document.removeEventListener('follow-unfollow', handleFollowUnfollow);
 	}, [modalOpen, modalType, authUser, refreshAuthProfile]);
 
-	// Usar el perfil actualizado del store si es el propio perfil
 	const headerProfile = isOwnProfile && userProfileStoreProfile ? userProfileStoreProfile : userProfile;
 
 	return (
@@ -106,7 +102,6 @@ const ProfilePage = () => {
 				<ProfilePosts />
 			</Flex>
 
-			{/* MODAL DE SEGUIDORES/SEGUIDOS */}
 			<Modal isOpen={modalOpen} onClose={closeModal} isCentered size="sm">
 				<ModalOverlay />
 				<ModalContent bg="card" borderRadius="lg">
@@ -136,7 +131,6 @@ const ProfilePage = () => {
 
 export default ProfilePage;
 
-// skeleton for profile header
 const ProfileHeaderSkeleton = () => {
 	return (
 		<Flex
@@ -159,9 +153,9 @@ const ProfileHeaderSkeleton = () => {
 const UserNotFound = () => {
 	return (
 		<Flex flexDir='column' textAlign={"center"} mx={"auto"}>
-			<Text fontSize={"2xl"}>User Not Found</Text>
+			<Text fontSize={"2xl"}>Usuario no encontrado</Text>
 			<Link as={RouterLink} to={"/"} color={"blue.500"} w={"max-content"} mx={"auto"}>
-				Go home
+				Ir a inicio
 			</Link>
 		</Flex>
 	);

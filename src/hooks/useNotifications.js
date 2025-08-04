@@ -11,12 +11,10 @@ const useNotifications = () => {
   useEffect(() => {
     if (!authUser) return;
     setIsLoading(true);
-    // No usar orderBy para incluir notificaciones con createdAt null
     const q = query(collection(firestore, `users/${authUser.uid}/notifications`));
     const unsubscribe = onSnapshot(
       q,
       (snapshot) => {
-        // Ordenar manualmente: primero por createdAt descendente, luego por id
         const notifs = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
         notifs.sort((a, b) => {
           const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;

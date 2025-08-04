@@ -3,7 +3,6 @@ import {
   Box,
   Heading,
   Input,
-  Button,
   VStack,
   Spinner,
   Text

@@ -3,7 +3,6 @@ import { collection, getDocs, query, where } from "firebase/firestore";
 import { firestore } from "../firebase/firebase";
 import useAuthStore from "../store/authStore";
 
-// Hook para obtener los usuarios seguidos por el usuario logueado
 const useGetFollowingUsers = () => {
   const [followingUsers, setFollowingUsers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -19,7 +18,6 @@ const useGetFollowingUsers = () => {
       }
       try {
         const usersRef = collection(firestore, "users");
-        // Firestore 'in' query max 10, hacer batching si es necesario
         const batches = [];
         for (let i = 0; i < authUser.following.length; i += 10) {
           const batch = authUser.following.slice(i, i + 10);

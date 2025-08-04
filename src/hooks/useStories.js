@@ -128,7 +128,6 @@ export default function useStories(authUser, showToast) {
         { merge: true }
       );
     } catch (e) {
-      // Silencioso
     }
   }, [authUser]);
 

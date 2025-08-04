@@ -51,7 +51,6 @@ const EditProfile = ({ isOpen, onClose }) => {
 					<ModalHeader />
 					<ModalCloseButton />
 					<ModalBody>
-						{/* Container Flex */}
 						<Flex bg={"black"}>
 							<Stack spacing={4} w={"full"} maxW={"md"} bg={"black"} p={6} my={0}>
 								<Heading lineHeight={1.1} fontSize={{ base: "2xl", sm: "3xl" }}>

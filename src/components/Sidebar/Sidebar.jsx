@@ -1,7 +1,5 @@
 import { Box, Button, Flex, Link, Tooltip, useColorMode } from "@chakra-ui/react";
 import { Link as RouterLink, useLocation } from "react-router-dom";
-import { InstagramMobileLogo } from "../../assets/constants";
-import { FaMoon, FaSun } from "react-icons/fa";
 
 import { BiLogOut } from "react-icons/bi";
 import useLogout from "../../hooks/useLogout";

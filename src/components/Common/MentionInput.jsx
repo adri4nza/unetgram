@@ -36,7 +36,6 @@ const MentionInput = ({ value, onChange, placeholder = "", inputProps = {} }) =>
         before = value;
         after = "";
       }
-      // Solo insertar el username, el @ ya está en el texto
       const newValue = before + username + " " + after;
       onChange(newValue);
       setShowMentions(false);

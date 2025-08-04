@@ -3,13 +3,6 @@ import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
 import { timeAgo } from "../../utils/timeAgo";
 
-/**
- * Componente para renderizar una notificación individual.
- * @param {object} props
- * @param {object} props.notification - Objeto de notificación.
- * @param {object} props.userProfile - Perfil del usuario que genera la notificación.
- * @param {function} [props.onClick] - Callback al hacer click (usado para abrir modal de post).
- */
 const NotificationItem = ({ notification, userProfile, onClick }) => {
   const { id, type, fromUsername, text, createdAt, postId } = notification;
   return (
