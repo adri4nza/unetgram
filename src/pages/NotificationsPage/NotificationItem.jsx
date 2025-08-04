@@ -42,6 +42,13 @@ const NotificationItem = ({ notification, userProfile, onClick }) => {
             </Link>{" "}
             te siguió.
           </Text>
+        ) : type === "like" ? (
+          <Text fontSize="sm">
+            <Link to={`/${fromUsername}`} onClick={e => e.stopPropagation()} style={{ fontWeight: 600 }}>
+              @{fromUsername}
+            </Link>{" "}
+            le dio like a tu post.
+          </Text>
         ) : (
           <Text fontSize="sm">{text || "Notificación"}</Text>
         )}

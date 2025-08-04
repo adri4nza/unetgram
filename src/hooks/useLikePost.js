@@ -3,6 +3,7 @@ import useAuthStore from "../store/authStore";
 import useShowToast from "./useShowToast";
 import { arrayRemove, arrayUnion, doc, updateDoc } from "firebase/firestore";
 import { firestore } from "../firebase/firebase";
+import { createLikeNotification } from "../utils/notificationService";
 
 const useLikePost = (post) => {
 	const [isUpdating, setIsUpdating] = useState(false);
@@ -24,6 +25,16 @@ const useLikePost = (post) => {
 
 			setIsLiked(!isLiked);
 			isLiked ? setLikes(likes - 1) : setLikes(likes + 1);
+
+			// Notificación solo si es un like (no un unlike) y no es self-like
+			if (!isLiked && post.createdBy !== authUser.uid) {
+				await createLikeNotification({
+					toUid: post.createdBy,
+					fromUid: authUser.uid,
+					fromUsername: authUser.username,
+					postId: post.id,
+				});
+			}
 		} catch (error) {
 			showToast("Error", error.message, "error");
 		} finally {
