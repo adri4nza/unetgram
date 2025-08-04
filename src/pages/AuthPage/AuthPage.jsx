@@ -9,7 +9,7 @@ const AuthPage = () => {
 			<Container maxW={"container.md"} padding={0}>
 				<Flex justifyContent={"center"} alignItems={"center"} gap={10}>
 					<Box display={{ base: "none", md: "block" }}>
-						<Image src='../../../public/UNEGRAM_Mesa de trabajo 1 copia 2.png' h={400} w={"auto"} alt='Phone img' />
+						<Image src='../../../public/9ce0b7bf-593e-4899-9b6e-e446147833d0.png' h={400} w={"auto"} alt='Phone img' />
 					</Box>
 
 					<VStack spacing={4} align={"stretch"}>
