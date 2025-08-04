@@ -1,4 +1,7 @@
-# Instagram Clone
+# UNETGRAM - Clon de Instagram
+
+**Autor:** Francisco Adrianza  
+_Estudiante de Ingeniería en Informática en la UNET._
 
 Este proyecto es un clon de Instagram construido con React, Vite, Chakra UI y Firebase. Permite a los usuarios registrarse, iniciar sesión, publicar imágenes, dar like, comentar, seguir usuarios, ver historias, recibir notificaciones y mucho más.
 
