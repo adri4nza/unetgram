@@ -58,6 +58,7 @@ Enlace al proyecto: [Unetgram](https://unetgram.netlify.app/)
 
 - Inspirado en la interfaz de Instagram.
 - Partiendo del tutorial de FreeCodeCamp dictado por @Codesistency en Youtube. Enlace: [FreeCodeCamp Instagram Clone](https://www.youtube.com/watch?v=RMScMwY2B6Q).
+- Con apoyo de [Noely Bueno](https://www.linkedin.com/in/noely-bueno06/) en el diseño de los logos de la aplicación.
 - UI basada en Chakra UI.
 
 ---
